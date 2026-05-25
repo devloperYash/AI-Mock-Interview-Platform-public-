@@ -1,0 +1,203 @@
+{% extends "index.html" %}
+{% block title %}Pricing - PraYas{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+    .pricing-page { max-width: 1100px; margin: 0 auto; padding: 60px 24px 80px; }
+    .pricing-hero { text-align: center; margin-bottom: 56px; animation: fadeUp 0.6s ease both; }
+    .pricing-badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 6px 18px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 1px;
+        background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: #fcd34d;
+        margin-bottom: 22px;
+    }
+    .pricing-hero h1 { font-size: 2.8rem; font-weight: 800; color: #fff; margin-bottom: 14px; line-height: 1.15; }
+    .pricing-hero h1 span { background: linear-gradient(135deg,#a78bfa,#818cf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .pricing-hero p { font-size: 1.05rem; color: rgba(255,255,255,0.55); max-width: 540px; margin: 0 auto 28px; line-height: 1.7; }
+
+    /* Toggle */
+    .billing-toggle { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 48px; }
+    .billing-toggle span { font-size: 0.92rem; font-weight: 600; color: rgba(255,255,255,0.55); }
+    .billing-toggle span.active { color: #fff; }
+    .save-badge { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 3px 8px; background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.25); border-radius: 6px; }
+
+    /* Plans Grid */
+    .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 64px; align-items: start; }
+    .plan-card {
+        background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 22px; padding: 36px 28px; position: relative; overflow: hidden;
+        transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .plan-card:hover { transform: translateY(-5px); }
+    .plan-card.featured {
+        border-color: rgba(139,92,246,0.5);
+        background: rgba(139,92,246,0.07);
+        transform: scale(1.03);
+    }
+    .plan-card.featured:hover { transform: scale(1.03) translateY(-5px); }
+    .featured-ribbon {
+        position: absolute; top: 18px; right: -30px;
+        background: linear-gradient(135deg,#7c3aed,#6d28d9);
+        color: #fff; font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+        padding: 5px 40px; transform: rotate(30deg); letter-spacing: 1px;
+    }
+    .plan-name { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(255,255,255,0.5); margin-bottom: 10px; }
+    .plan-price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 8px; }
+    .plan-price .amount { font-size: 3rem; font-weight: 800; color: #fff; line-height: 1; }
+    .plan-price .currency { font-size: 1.3rem; font-weight: 700; color: rgba(255,255,255,0.7); }
+    .plan-price .period { font-size: 0.88rem; color: rgba(255,255,255,0.45); margin-left: 2px; }
+    .plan-desc { font-size: 0.88rem; color: rgba(255,255,255,0.5); margin-bottom: 28px; line-height: 1.55; }
+    .plan-divider { height: 1px; background: rgba(255,255,255,0.07); margin-bottom: 24px; }
+    .plan-features { list-style: none; padding: 0; margin: 0 0 28px; display: flex; flex-direction: column; gap: 12px; }
+    .plan-features li { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: rgba(255,255,255,0.75); }
+    .plan-features li i { font-size: 0.78rem; width: 18px; text-align: center; flex-shrink: 0; }
+    .plan-features li i.fa-check { color: #34d399; }
+    .plan-features li i.fa-times { color: rgba(255,255,255,0.2); }
+    .plan-features li.disabled { opacity: 0.4; }
+    .plan-btn { width: 100%; padding: 14px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; text-align: center; cursor: pointer; border: none; transition: all 0.25s ease; display: block; text-decoration: none; }
+    .plan-btn-free { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.12); }
+    .plan-btn-free:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .plan-btn-pro { background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #fff; box-shadow: 0 6px 20px rgba(124,58,237,0.4); }
+    .plan-btn-pro:hover { filter: brightness(1.1); transform: translateY(-2px); box-shadow: 0 10px 28px rgba(124,58,237,0.5); }
+    .plan-btn-elite { background: rgba(245,158,11,0.15); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+    .plan-btn-elite:hover { background: rgba(245,158,11,0.25); }
+
+    /* FAQ */
+    .pricing-faq { max-width: 700px; margin: 0 auto 64px; }
+    .pricing-faq h2 { text-align: center; font-size: 1.6rem; font-weight: 700; color: #fff; margin-bottom: 32px; }
+    .faq-item-p { margin-bottom: 14px; }
+    .faq-item-p details {
+        background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 12px; padding: 18px 22px; cursor: pointer;
+    }
+    .faq-item-p details[open] { border-color: rgba(139,92,246,0.3); background: rgba(139,92,246,0.05); }
+    .faq-item-p summary { font-size: 0.95rem; font-weight: 600; color: #fff; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    .faq-item-p summary::-webkit-details-marker { display: none; }
+    .faq-item-p summary::after { content: '+'; font-size: 1.2rem; color: #a78bfa; }
+    .faq-item-p details[open] summary::after { content: '−'; }
+    .faq-item-p p { margin-top: 14px; color: rgba(255,255,255,0.55); font-size: 0.9rem; line-height: 1.65; }
+
+    @keyframes fadeUp { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: translateY(0); } }
+    @media (max-width: 900px) {
+        .plans-grid { grid-template-columns: 1fr; }
+        .plan-card.featured { transform: scale(1); }
+    }
+    @media (max-width: 600px) { .pricing-hero h1 { font-size: 2rem; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pricing-page">
+
+    <!-- HERO -->
+    <div class="pricing-hero">
+        <div class="pricing-badge"><i class="fas fa-tag"></i> Simple Pricing</div>
+        <h1>Start Free. <span>Scale as you grow.</span></h1>
+        <p>No hidden fees, no credit card required. Get started with our free plan today and upgrade when you're ready to go premium.</p>
+    </div>
+
+    <!-- PLANS -->
+    <div class="plans-grid">
+
+        <!-- FREE -->
+        <div class="plan-card">
+            <div class="plan-name">Starter</div>
+            <div class="plan-price">
+                <span class="currency">₹</span>
+                <span class="amount">0</span>
+                <span class="period">/ forever</span>
+            </div>
+            <div class="plan-desc">Perfect to get started. No commitment required.</div>
+            <div class="plan-divider"></div>
+            <ul class="plan-features">
+                <li><i class="fas fa-check"></i> 3 AI Mock Interviews / month</li>
+                <li><i class="fas fa-check"></i> Basic performance report</li>
+                <li><i class="fas fa-check"></i> 5 quiz attempts / day</li>
+                <li><i class="fas fa-check"></i> AI Interview Coach (10 msgs/day)</li>
+                <li class="disabled"><i class="fas fa-times"></i> Prep Materials Library</li>
+                <li class="disabled"><i class="fas fa-times"></i> Analytics & Trends</li>
+                <li class="disabled"><i class="fas fa-times"></i> Priority AI response</li>
+            </ul>
+            <a href="{{ url_for('register') }}" class="plan-btn plan-btn-free">Get Started Free</a>
+        </div>
+
+        <!-- PRO (FEATURED) -->
+        <div class="plan-card featured">
+            <div class="featured-ribbon">Popular</div>
+            <div class="plan-name" style="color:#c4b5fd;">Pro</div>
+            <div class="plan-price">
+                <span class="currency" style="color:#c4b5fd;">₹</span>
+                <span class="amount">299</span>
+                <span class="period">/ month</span>
+            </div>
+            <div class="plan-desc">Everything you need to ace interviews and track your growth.</div>
+            <div class="plan-divider"></div>
+            <ul class="plan-features">
+                <li><i class="fas fa-check"></i> <strong>Unlimited</strong> AI Mock Interviews</li>
+                <li><i class="fas fa-check"></i> Detailed AI feedback & scoring</li>
+                <li><i class="fas fa-check"></i> Full Prep Materials Library</li>
+                <li><i class="fas fa-check"></i> Unlimited quiz attempts</li>
+                <li><i class="fas fa-check"></i> Advanced Analytics & Trends</li>
+                <li><i class="fas fa-check"></i> Unlimited AI Coach messages</li>
+                <li><i class="fas fa-check"></i> Priority AI response time</li>
+            </ul>
+            <a href="{{ url_for('register') }}" class="plan-btn plan-btn-pro">Start Pro Trial</a>
+        </div>
+
+        <!-- ELITE -->
+        <div class="plan-card">
+            <div class="plan-name" style="color:#fcd34d;">Elite</div>
+            <div class="plan-price">
+                <span class="currency" style="color:#fcd34d;">₹</span>
+                <span class="amount">799</span>
+                <span class="period">/ month</span>
+            </div>
+            <div class="plan-desc">For serious candidates targeting top-tier companies.</div>
+            <div class="plan-divider"></div>
+            <ul class="plan-features">
+                <li><i class="fas fa-check"></i> Everything in Pro</li>
+                <li><i class="fas fa-check"></i> FAANG-specific question bank</li>
+                <li><i class="fas fa-check"></i> Resume AI analysis & tips</li>
+                <li><i class="fas fa-check"></i> Peer interview scheduling</li>
+                <li><i class="fas fa-check"></i> 1-on-1 AI coaching sessions</li>
+                <li><i class="fas fa-check"></i> Dedicated support channel</li>
+                <li><i class="fas fa-check"></i> Early access to new features</li>
+            </ul>
+            <a href="{{ url_for('register') }}" class="plan-btn plan-btn-elite">Go Elite</a>
+        </div>
+
+    </div>
+
+    <!-- FAQ -->
+    <div class="pricing-faq">
+        <h2>Pricing FAQ</h2>
+        <div class="faq-item-p">
+            <details>
+                <summary>Is the free plan really free forever?</summary>
+                <p>Yes! Our Starter plan is completely free with no time limit. You get 3 AI mock interviews and 5 quizzes per day at no cost, forever.</p>
+            </details>
+        </div>
+        <div class="faq-item-p">
+            <details>
+                <summary>Can I cancel my subscription anytime?</summary>
+                <p>Absolutely. You can cancel your Pro or Elite subscription at any time from your account settings. There are no cancellation fees or long-term commitments.</p>
+            </details>
+        </div>
+        <div class="faq-item-p">
+            <details>
+                <summary>Do you offer student discounts?</summary>
+                <p>Yes! Students with a valid .edu email address or college ID get 40% off on Pro and Elite plans. Contact us via the register page to claim your discount.</p>
+            </details>
+        </div>
+        <div class="faq-item-p">
+            <details>
+                <summary>What payment methods do you accept?</summary>
+                <p>We accept UPI, credit/debit cards, net banking, and all major wallets via Razorpay. Payments are fully secured and encrypted.</p>
+            </details>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,224 @@
+/* prepare.css */
+
+.prepare-container {
+    display: flex;
+    height: calc(100vh - 80px); /* Adjust based on navbar height */
+    padding-top: 80px;
+    background-color: #f0f2f5;
+    color: #333; /* Set a default dark text color for the entire container */
+}
+
+.history-panel {
+    width: 300px;
+    background-color: #ffffff;
+    border-right: 1px solid #e0e0e0;
+    display: flex;
+    flex-direction: column;
+}
+
+.history-header {
+    padding: 20px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.history-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: #333;
+}
+
+.history-list {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 10px;
+}
+
+.history-item {
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    color: #333; /* Set dark text color for readability */
+    font-weight: 500;
+}
+
+.history-item:hover, .history-item.active {
+    background-color: #e9ecef;
+}
+
+.chat-panel {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: #f0f2f5;
+}
+
+.chat-header {
+    padding: 20px;
+    border-bottom: 1px solid #e0e0e0;
+    background-color: #ffffff;
+}
+
+.chat-header h2 {
+    margin: 0 0 5px 0;
+    color: #2c3e50; /* Set a professional dark blue color */
+}
+
+.chat-header p {
+    margin: 0;
+    color: #555; /* Slightly darker for better contrast */
+}
+
+.chat-body {
+    flex-grow: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.message {
+    padding: 10px 15px;
+    border-radius: 18px;
+    max-width: 70%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ai-message {
+    background-color: #ffffff;
+    color: #333; /* Default dark text color */
+    align-self: flex-start;
+    border: 1px solid #e0e0e0;
+}
+
+/* Force all child elements like <p>, <li>, etc., to inherit the correct color */
+.ai-message,
+.ai-message p,
+.ai-message li,
+.ai-message strong,
+.ai-message em,
+.ai-message code,
+.ai-message span,
+.ai-message div,
+.ai-message h1,
+.ai-message h2,
+.ai-message h3,
+.ai-message a {
+    color: #2c3e50 !important; /* THE FINAL FIX: Overriding all other styles for AI message text. */
+    background-color: transparent !important; /* Ensure no weird background colors on text elements */
+}
+
+.user-message {
+    background-color: #007bff;
+    color: white;
+    align-self: flex-end;
+}
+
+.read-aloud-btn {
+    background: none;
+    border: none;
+    color: #007bff;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.chat-input-area {
+    display: flex;
+    padding: 20px;
+    border-top: 1px solid #e0e0e0;
+    background-color: #ffffff;
+}
+
+#chat-input {
+    flex-grow: 1;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    padding: 10px 15px;
+    resize: none;
+    font-family: inherit;
+    font-size: 1rem;
+    margin-right: 10px;
+}
+
+#chat-send-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+#chat-send-btn:hover {
+    background-color: #0056b3;
+}
+
+#voice-visualizer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    width: 100%;
+    gap: 4px;
+    position: absolute;
+    bottom: 80px; /* Position it above the input area */
+    left: 0;
+    background-color: #f0f2f5;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+#voice-visualizer.hidden {
+    display: none;
+}
+
+.visualizer-bar {
+    width: 5px;
+    height: 100%;
+    background-color: #007bff;
+    border-radius: 2px;
+    transition: height 0.1s;
+}
+
+#voice-input-btn {
+    background-color: transparent;
+    border: none;
+    font-size: 1.2rem;
+    color: #007bff;
+    cursor: pointer;
+    padding: 0 10px;
+    transition: color 0.3s;
+}
+
+#voice-input-btn:hover {
+    color: #0056b3;
+}
+
+#voice-input-btn.listening {
+    color: #e74c3c; /* Red color to indicate recording */
+    animation: pulse-animation 1.5s infinite;
+}
+
+@keyframes pulse-animation {
+    0% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 0.7;
+    }
+}
+
+

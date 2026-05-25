@@ -1,0 +1,671 @@
+{% extends 'index.html' %}
+{% block title %}Interview Room - PraYas{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+    /* ======================================================================
+       INTERVIEW ROOM - IMMERSIVE UI
+       ====================================================================== */
+
+    /* Hide global navbar, footer, and floating chatbot for a full-screen app experience */
+    .navbar, .footer, .prayas-fab, .prayas-chat-widget {
+        display: none !important;
+    }
+
+    body, html {
+        margin: 0;
+        padding: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background-color: var(--bg-deep, #060a14);
+        font-family: 'Outfit', 'Inter', sans-serif;
+    }
+
+    /* Force main content to take full screen */
+    main.main-content, main {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        height: 100vh;
+    }
+
+    .room-container {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        width: 100vw;
+        position: relative;
+    }
+
+    /* ─── Top Bar: Timer & Status ─── */
+    .room-topbar {
+        height: 64px;
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 32px;
+        z-index: 50;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    .topbar-logo {
+        font-size: 1.5rem;
+        color: var(--primary, #8b5cf6);
+        text-shadow: 0 0 10px rgba(139, 92, 246, 0.4);
+    }
+    .topbar-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: white;
+    }
+
+    .topbar-center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .interview-timer {
+        font-variant-numeric: tabular-nums;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: white;
+        letter-spacing: 1px;
+    }
+
+    .interview-status {
+        font-size: 0.8rem;
+        color: var(--secondary, #06b6d4);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 2px;
+        transition: color 0.3s ease;
+    }
+    
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--secondary, #06b6d4);
+        box-shadow: 0 0 8px var(--secondary, #06b6d4);
+        animation: pulseStatus 2s infinite;
+        transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    @keyframes pulseStatus {
+        0%, 100% { transform: scale(1); opacity: 0.8; }
+        50% { transform: scale(1.3); opacity: 1; }
+    }
+
+    .topbar-right {
+        /* Placeholder to balance flex */
+        width: 100px; 
+    }
+
+    /* ─── Split Layout ─── */
+    .room-content {
+        display: flex;
+        flex: 1;
+        height: calc(100vh - 64px);
+        overflow: hidden;
+    }
+
+    /* ─── Left Side: AI Interviewer (60%) ─── */
+    .pane-left {
+        flex: 6;
+        position: relative;
+        background: radial-gradient(circle at center, rgba(15, 23, 42, 0.8) 0%, #030712 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-right: 1px solid rgba(255, 255, 255, 0.05);
+        overflow: hidden;
+    }
+
+    /* AI Avatar */
+    .ai-avatar-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ai-avatar-core {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.9));
+        border: 2px solid rgba(139, 92, 246, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 4rem;
+        color: var(--primary, #8b5cf6);
+        z-index: 10;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.5), inset 0 0 30px rgba(139, 92, 246, 0.1);
+        transition: all 0.3s ease;
+        animation: idleBreathing 4s ease-in-out infinite;
+    }
+
+    /* Soft glowing wave rings behind avatar */
+    .ai-glow-ring {
+        position: absolute;
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: rgba(139, 92, 246, 0.1);
+        z-index: 5;
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(1);
+    }
+
+    /* AI Speaking Animation Classes */
+    .ai-speaking .ai-avatar-core {
+        border-color: var(--secondary, #06b6d4);
+        color: var(--secondary, #06b6d4);
+        box-shadow: 0 0 50px rgba(6, 182, 212, 0.4), inset 0 0 30px rgba(6, 182, 212, 0.2);
+        animation: none;
+        transform: scale(1.05);
+    }
+
+    .ai-speaking .ai-glow-ring {
+        animation: speakWave 2s infinite ease-out;
+        background: rgba(6, 182, 212, 0.15);
+    }
+
+    .ai-speaking .ai-glow-ring:nth-child(2) {
+        animation-delay: 0.6s;
+    }
+
+    @keyframes idleBreathing {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.03); box-shadow: 0 15px 45px rgba(0,0,0,0.6), inset 0 0 40px rgba(139, 92, 246, 0.2); }
+    }
+
+    @keyframes speakWave {
+        0% { transform: scale(1); opacity: 0.8; }
+        100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    /* User PIP Video */
+    .user-pip {
+        position: absolute;
+        bottom: 32px;
+        left: 32px;
+        width: 240px;
+        aspect-ratio: 16/9;
+        background: #000;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        z-index: 20;
+    }
+    .user-video-feed {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scaleX(-1);
+    }
+
+    .pip-controls {
+        position: absolute;
+        bottom: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 10px;
+        background: rgba(0,0,0,0.5);
+        padding: 4px 8px;
+        border-radius: 20px;
+        backdrop-filter: blur(4px);
+    }
+    .pip-btn {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 0.8rem;
+        cursor: pointer;
+        opacity: 0.8;
+        transition: opacity 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+    }
+    .pip-btn:hover { opacity: 1; background: rgba(255,255,255,0.2); }
+    .pip-btn.muted { color: #fca5a5; }
+
+    /* ─── Right Side: Interactions (40%) ─── */
+    .pane-right {
+        flex: 4;
+        background: rgba(15, 23, 42, 0.4);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        display: flex;
+        flex-direction: column;
+        padding: 32px;
+        position: relative;
+    }
+
+    /* Question Card */
+    .question-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 28px;
+        margin-bottom: 24px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        max-height: 40%;
+        overflow-y: auto;
+    }
+    
+    .question-card::-webkit-scrollbar { width: 4px; }
+    .question-card::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+    .q-label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--primary, #8b5cf6);
+        font-weight: 700;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .q-text {
+        font-size: 1.25rem;
+        line-height: 1.5;
+        color: white;
+        font-weight: 500;
+        margin: 0;
+    }
+
+    /* Dual Input Toggle */
+    .input-toggle-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 24px;
+    }
+    
+    .input-toggle {
+        display: inline-flex;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 30px;
+        padding: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .toggle-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-secondary, #94a3b8);
+        padding: 8px 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border-radius: 26px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .toggle-btn.active {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    /* Answer Area Container */
+    .answer-area {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+
+    /* Voice Mode UI */
+    .voice-mode-ui {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 30px;
+        transition: opacity 0.3s ease;
+    }
+
+    .mic-button {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        color: white;
+        font-size: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        position: relative;
+        z-index: 10;
+    }
+
+    .mic-button:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: scale(1.05);
+    }
+
+    /* Active Recording Mic */
+    .mic-button.recording {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-color: transparent;
+        box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+        animation: micPulse 1.5s infinite;
+    }
+
+    @keyframes micPulse {
+        0% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.4); transform: scale(1); }
+        50% { box-shadow: 0 0 40px rgba(6, 182, 212, 0.6); transform: scale(1.05); }
+        100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.4); transform: scale(1); }
+    }
+
+    /* Waveform Canvas */
+    .waveform-container {
+        width: 100%;
+        height: 120px;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0.3;
+        transition: opacity 0.3s;
+    }
+    .waveform-container.active {
+        opacity: 1;
+    }
+    
+    #waveform-canvas {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Live Transcription Preview (under waveform) */
+    .live-transcript-preview {
+        font-size: 0.95rem;
+        color: var(--text-secondary, #94a3b8);
+        text-align: center;
+        font-style: italic;
+        min-height: 3em;
+        padding: 0 20px;
+        line-height: 1.5;
+    }
+
+    /* Text Mode UI */
+    .text-mode-ui {
+        flex: 1;
+        display: none; /* Hidden by default */
+        flex-direction: column;
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .answer-textarea {
+        flex: 1;
+        width: 100%;
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 20px;
+        color: white;
+        font-size: 1rem;
+        line-height: 1.6;
+        font-family: 'Inter', sans-serif;
+        resize: none;
+        outline: none;
+        box-shadow: inset 0 4px 20px rgba(0,0,0,0.2);
+        transition: border-color 0.3s;
+    }
+
+    .answer-textarea:focus {
+        border-color: var(--primary, #8b5cf6);
+    }
+    
+    .answer-textarea::placeholder {
+        color: rgba(255,255,255,0.3);
+    }
+
+    .text-mode-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 12px;
+        font-size: 0.8rem;
+        color: var(--text-muted, #64748b);
+    }
+
+    /* ─── Fixed Action Buttons ─── */
+    .fixed-actions {
+        position: absolute;
+        bottom: 32px;
+        right: 32px;
+        display: flex;
+        gap: 16px;
+        z-index: 100;
+    }
+
+    .action-btn {
+        padding: 14px 28px;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    }
+
+    .btn-end {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: #fca5a5;
+        backdrop-filter: blur(10px);
+    }
+    .btn-end:hover {
+        background: var(--danger, #ef4444);
+        color: white;
+        border-color: transparent;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-next {
+        background: linear-gradient(135deg, var(--primary, #8b5cf6), #6d28d9);
+        color: white;
+    }
+    .btn-next:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(139, 92, 246, 0.5);
+        filter: brightness(1.1);
+    }
+
+    /* ─── Responsiveness ─── */
+    @media (max-width: 900px) {
+        .room-content {
+            flex-direction: column;
+        }
+        .pane-left {
+            flex: 4; /* Less space for avatar on mobile */
+            border-right: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .ai-avatar-core {
+            width: 100px;
+            height: 100px;
+            font-size: 2.5rem;
+        }
+        .user-pip {
+            width: 120px;
+            bottom: 16px;
+            left: 16px;
+        }
+        .pane-right {
+            flex: 6;
+            padding: 20px;
+        }
+        .fixed-actions {
+            bottom: 20px;
+            right: 20px;
+            left: 20px;
+            justify-content: flex-end;
+        }
+        .action-btn {
+            padding: 12px 20px;
+            font-size: 0.9rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="room-container">
+    
+    <!-- TOP BAR -->
+    <header class="room-topbar">
+        <div class="topbar-left">
+            <i class="fas fa-brain topbar-logo"></i>
+            <span class="topbar-title">PraYas Interview</span>
+        </div>
+        
+        <div class="topbar-center">
+            <div class="interview-timer" id="interview-timer">00:00</div>
+            <div class="interview-status">
+                <span class="status-dot" id="status-dot"></span>
+                <span id="ai-state-text">Initializing...</span>
+            </div>
+        </div>
+        
+        <div class="topbar-right"></div>
+    </header>
+
+    <!-- SPLIT CONTENT -->
+    <div class="room-content">
+        
+        <!-- LEFT: AI & Video -->
+        <div class="pane-left">
+            <div class="ai-avatar-wrapper" id="ai-avatar-wrapper">
+                <div class="ai-glow-ring"></div>
+                <div class="ai-glow-ring"></div>
+                <div class="ai-avatar-core">
+                    <i class="fas fa-robot"></i>
+                </div>
+            </div>
+
+            <div class="user-pip">
+                <video id="user-video" class="user-video-feed" autoplay playsinline muted></video>
+                <div class="pip-controls">
+                    <button class="pip-btn" id="pip-mic-btn" title="Mute/Unmute"><i class="fas fa-microphone"></i></button>
+                    <button class="pip-btn" id="pip-cam-btn" title="Camera On/Off"><i class="fas fa-video"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Question & Answer -->
+        <div class="pane-right">
+            
+            <div class="question-card">
+                <div class="q-label"><i class="fas fa-clipboard-question"></i> Current Question</div>
+                <h3 class="q-text" id="current-question-text">Loading your first question...</h3>
+            </div>
+
+            <div class="input-toggle-wrapper">
+                <div class="input-toggle">
+                    <button class="toggle-btn active" id="mode-voice"><i class="fas fa-microphone"></i> Voice Mode</button>
+                    <button class="toggle-btn" id="mode-text"><i class="fas fa-keyboard"></i> Text Mode</button>
+                </div>
+            </div>
+
+            <div class="answer-area">
+                
+                <!-- VOICE UI -->
+                <div class="voice-mode-ui" id="voice-ui">
+                    <button class="mic-button" id="main-mic-btn" title="Click to speak">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    
+                    <div class="waveform-container" id="waveform-wrap">
+                        <canvas id="waveform-canvas"></canvas>
+                    </div>
+
+                    <div class="live-transcript-preview" id="live-caption">
+                        Tap the microphone to start answering...
+                    </div>
+                </div>
+
+                <!-- TEXT UI -->
+                <div class="text-mode-ui" id="text-ui">
+                    <textarea class="answer-textarea" id="answer-textarea" placeholder="Type your answer here or edit your transcribed speech..."></textarea>
+                    <div class="text-mode-footer">
+                        <span>Auto-saves as draft</span>
+                        <span><i class="fas fa-magic"></i> AI will evaluate this text</span>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- FIXED ACTIONS -->
+            <div class="fixed-actions">
+                <button class="action-btn btn-end" id="end-call-btn">
+                    <i class="fas fa-stop-circle"></i> End Interview
+                </button>
+                <button class="action-btn btn-next" id="next-question-btn">
+                    Next Question <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Config -->
+<script>
+    const INTERVIEW_CONFIG = {
+        role: "{{ role }}",
+        domain: "{{ domain }}",
+        difficulty: "{{ difficulty }}",
+        resumeText: {{ resume_text | tojson | safe }}
+    };
+</script>
+<script src="{{ url_for('static', filename='js/interview.js') }}?v=2.0"></script>
+{% endblock %}

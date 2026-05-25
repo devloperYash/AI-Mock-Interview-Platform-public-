@@ -1,0 +1,13 @@
+.env
+client_secret.json
+__pycache__/
+instance/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite
+*.sqlite3
+uploads/
+ngrok.exe
+.DS_Store

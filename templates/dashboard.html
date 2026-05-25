@@ -1,0 +1,494 @@
+{% extends "index.html" %}
+{% block title %}PraYas | Dashboard{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+    /* Page-level background motion */
+    .dashboard-wrapper::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background:
+            radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(118, 75, 162, 0.08) 0%, transparent 50%),
+            radial-gradient(circle at 40% 80%, rgba(102, 126, 234, 0.06) 0%, transparent 50%);
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    /* Stat / action card shine sweep */
+    .stat-card::before,
+    .action-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+        transition: left 0.55s ease;
+        pointer-events: none;
+    }
+    .stat-card:hover::before,
+    .action-card:hover::before {
+        left: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container dashboard-container">
+
+    <!-- ── Hero ── -->
+    <div class="dash-hero">
+        <div class="dash-hero-text">
+            <h1 class="hero-heading-glow">
+                Hello, <span class="text-gradient-purple">{{ current_user.name or current_user.email.split('@')[0] }}</span> 👋
+            </h1>
+            <p class="subtitle-hero">
+                <span id="typing-hero"></span><span class="typing-cursor" id="typing-caret"></span>
+            </p>
+        </div>
+        <div>
+            <a href="{{ url_for('setup') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-bolt"></i> Start New Session
+            </a>
+        </div>
+    </div>
+
+    <!-- ── Insight Chips ── -->
+    <div class="insight-chip-row dash-section">
+        <div class="insight-chip">
+            <div class="chip-icon" style="background: rgba(139,92,246,0.10); color: var(--primary);">
+                <i class="fas fa-brain"></i>
+            </div>
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Insight</span><br>
+                <strong>{% if weak_areas and weak_areas|length > 0 %}Improve {{ weak_areas[0] }}{% else %}Start a session{% endif %}</strong>
+            </div>
+        </div>
+        <div class="insight-chip">
+            <div class="chip-icon" style="background: rgba(6,182,212,0.10); color: var(--secondary);">
+                <i class="fas fa-bullseye"></i>
+            </div>
+            <div>
+                <span style="color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Action</span><br>
+                <strong>1 mock interview today</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Practice Momentum Bar ── -->
+    <div class="momentum-bar-wrapper">
+        <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted);">
+            <span>Practice Momentum</span>
+            <span>{{ total_count|default(0) }} sessions</span>
+        </div>
+        <div class="momentum-bar">
+            <div class="momentum-bar-fill" style="width: {{ [((total_count|default(0))/10*100)|int, 100]|min }}%;"></div>
+        </div>
+    </div>
+
+    <!-- ── Stats Grid ── -->
+    <div class="dash-stats-grid">
+
+        <div class="glass-card dash-stat-card stat-card">
+            <div class="dash-stat-icon purple"><i class="fas fa-chart-pie"></i></div>
+            <div>
+                <div class="dash-stat-label">Total Sessions</div>
+                <div class="dash-stat-value">{{ total_count }}</div>
+            </div>
+        </div>
+
+        <div class="glass-card dash-stat-card stat-card">
+            <div class="dash-stat-icon cyan"><i class="fas fa-calendar-check"></i></div>
+            <div>
+                <div class="dash-stat-label">This Month</div>
+                <div class="dash-stat-value">{{ recent_count }}</div>
+            </div>
+        </div>
+
+        <div class="glass-card dash-stat-card stat-card">
+            <div class="dash-stat-icon amber"><i class="fas fa-fire-alt"></i></div>
+            <div>
+                <div class="dash-stat-label">Days Practiced</div>
+                <div class="dash-stat-value">{{ days_practiced|default(0) }}</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ── Weekly Highlight ── -->
+    <div class="weekly-highlight">
+        <div class="highlight-star"><i class="fas fa-star"></i></div>
+        <div>
+            You practiced <strong style="color: white;">{{ recent_count|default(0) }}</strong> time{{ 's' if recent_count|default(0) != 1 else '' }}
+            this week —
+            {% if recent_count|default(0) >= 3 %}amazing streak! 🔥
+            {% elif recent_count|default(0) >= 1 %}keep going! 💪
+            {% else %}start your first session today! 🚀
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ── Continue + Today's Plan + AI Coach ── -->
+    <div class="dash-mid-grid">
+
+        <!-- Continue Where You Left Off -->
+        {% if last_interview %}
+        <div class="glass-card interactive" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="dash-card-label">
+                <i class="fas fa-history" style="color: var(--secondary);"></i>
+                Continue
+            </div>
+            <div>
+                <div class="dash-continue-role">{{ last_interview.role }}</div>
+                <div class="dash-continue-meta">{{ last_interview.company }} &middot; {{ last_interview.date_taken.strftime('%b %d, %Y') }}</div>
+            </div>
+            <div class="dash-continue-btn-row">
+                <a href="{{ url_for('view_report', interview_id=last_interview.id) }}" class="btn btn-secondary" style="font-size:0.82rem; padding:7px 14px;">
+                    <i class="fas fa-eye"></i> Review
+                </a>
+                <a href="{{ url_for('setup') }}" class="btn btn-primary" style="font-size:0.82rem; padding:7px 14px;">
+                    <i class="fas fa-redo"></i> Again
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="glass-card" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:14px; min-height:140px;">
+            <i class="fas fa-rocket" style="font-size:1.8rem; color:var(--primary); opacity:0.6;"></i>
+            <div>
+                <div style="font-weight:600; color:white; margin-bottom:4px; font-size:0.95rem;">No sessions yet</div>
+                <div style="color:var(--text-secondary); font-size:0.85rem;">Start your first interview.</div>
+            </div>
+            <a href="{{ url_for('setup') }}" class="btn btn-primary" style="font-size:0.82rem;">Start Session</a>
+        </div>
+        {% endif %}
+
+        <!-- Today's Plan -->
+        <div class="glass-card" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="dash-card-label">
+                <i class="fas fa-clipboard-list" style="color: var(--accent);"></i>
+                Today's Plan
+            </div>
+            <a href="{{ url_for('setup') }}" class="plan-item" style="text-decoration:none; color:inherit;">
+                <div class="plan-item-icon" style="background:rgba(139,92,246,0.10); color:var(--primary);">
+                    <i class="fas fa-microphone-alt"></i>
+                </div>
+                <div>
+                    <div style="font-weight:600; color:white; font-size:0.9rem;">1 AI Mock Interview</div>
+                    <div style="font-size:0.78rem; color:var(--text-secondary);">Sharpen your skills</div>
+                </div>
+                <i class="fas fa-chevron-right" style="margin-left:auto; color:var(--text-muted); font-size:0.75rem;"></i>
+            </a>
+            <a href="{{ url_for('quiz') }}" class="plan-item" style="text-decoration:none; color:inherit;">
+                <div class="plan-item-icon" style="background:rgba(245,158,11,0.10); color:var(--warning);">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div>
+                    <div style="font-weight:600; color:white; font-size:0.9rem;">1 Quick Quiz</div>
+                    <div style="font-size:0.78rem; color:var(--text-secondary);">Test knowledge</div>
+                </div>
+                <i class="fas fa-chevron-right" style="margin-left:auto; color:var(--text-muted); font-size:0.75rem;"></i>
+            </a>
+            <a href="{{ url_for('prep_materials') }}" class="plan-item" style="text-decoration:none; color:inherit;">
+                <div class="plan-item-icon" style="background:rgba(6,182,212,0.10); color:var(--secondary);">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div>
+                    <div style="font-weight:600; color:white; font-size:0.9rem;">Review Materials</div>
+                    <div style="font-size:0.78rem; color:var(--text-secondary);">Study a topic</div>
+                </div>
+                <i class="fas fa-chevron-right" style="margin-left:auto; color:var(--text-muted); font-size:0.75rem;"></i>
+            </a>
+        </div>
+
+        <!-- AI Coach -->
+        <div class="ai-coach-chip" style="flex-direction:column; align-items:flex-start; gap:14px; display:flex;">
+            <div style="display:flex; align-items:center; gap:10px; width:100%;">
+                <span class="coach-dot"></span>
+                <div class="dash-card-label" style="margin-bottom:0;">AI Coach</div>
+                <span class="coach-badge" style="margin-left:auto;">Active</span>
+            </div>
+            <div style="font-size:0.9rem; color:var(--text-main); font-weight:500; line-height:1.5;">
+                Today's focus: <strong style="color:#a78bfa;">{% if weak_areas and weak_areas|length > 0 %}{{ weak_areas[0] }}{% else %}Start a session{% endif %}</strong>
+            </div>
+            <div class="insight-row" style="padding:8px 0 0; border:none; width:100%;">
+                <span class="insight-dot" style="background:#22c55e;"></span>
+                <div>
+                    <div style="font-size:0.75rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.5px;">Strongest</div>
+                    <div style="font-weight:600; color:white; font-size:0.88rem;">{% if strengths_list and strengths_list|length > 0 %}{{ strengths_list[0] }}{% else %}Discover via sessions{% endif %}</div>
+                </div>
+            </div>
+            <div class="insight-row" style="padding:8px 0 0; border:none; width:100%;">
+                <span class="insight-dot" style="background:#f59e0b;"></span>
+                <div>
+                    <div style="font-size:0.75rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.5px;">Focus Area</div>
+                    <div style="font-weight:600; color:white; font-size:0.88rem;">{% if weak_areas and weak_areas|length > 0 %}{{ weak_areas[0] }}{% else %}No weak areas yet{% endif %}</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ── Progress Ring + Motivation ── -->
+    <div class="dash-duo-grid">
+
+        <div class="glass-card dash-streak-card">
+            <div class="ring-container" id="ring-wrap">
+                <svg class="ring-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#8b5cf6;" />
+                            <stop offset="100%" style="stop-color:#06b6d4;" />
+                        </linearGradient>
+                    </defs>
+                    <circle class="ring-bg" cx="50" cy="50" r="45" />
+                    <circle class="ring-progress" id="ring-path" cx="50" cy="50" r="45" />
+                </svg>
+                <div class="ring-label">
+                    {{ days_practiced|default(0) }}
+                    <span>Days</span>
+                </div>
+            </div>
+            <div class="dash-streak-info">
+                <div class="dash-streak-title">Practice Streak</div>
+                <div class="dash-streak-fraction">{{ days_practiced|default(0) }} / 30</div>
+                <div class="dash-streak-sub">days practiced this month</div>
+                <div class="dash-streak-bar">
+                    <div class="dash-streak-bar-fill" style="width: {{ [((days_practiced|default(0))/30*100)|int, 100]|min }}%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="motivation-banner" style="margin-bottom:0;">
+            <i class="fas fa-quote-left"></i>
+            <span>Consistency builds confidence. Every session brings you closer to your dream job.</span>
+        </div>
+
+    </div>
+
+    <!-- ── Recommended For You ── -->
+    {% if weak_areas %}
+    <div class="dash-section">
+        <h3 class="dash-section-title">
+            <i class="fas fa-lightbulb" style="color:var(--warning);"></i> Recommended For You
+        </h3>
+        <div class="home-section-grid home-section-grid-3">
+            {% for area in weak_areas %}
+            <div class="glass-card" style="display:flex; align-items:flex-start; gap:14px;">
+                <div style="width:36px; height:36px; border-radius:10px; background:rgba(245,158,11,0.10); color:var(--warning); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <i class="fas fa-arrow-trend-up"></i>
+                </div>
+                <div>
+                    <div style="font-weight:600; color:white; margin-bottom:3px; font-size:0.92rem;">Practice {{ area }}</div>
+                    <div style="font-size:0.82rem; color:var(--text-secondary);">Improvement area from recent sessions.</div>
+                </div>
+            </div>
+            {% endfor %}
+            <div class="glass-card" style="display:flex; align-items:flex-start; gap:14px;">
+                <div style="width:36px; height:36px; border-radius:10px; background:rgba(139,92,246,0.10); color:var(--primary); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div>
+                    <div style="font-weight:600; color:white; margin-bottom:3px; font-size:0.92rem;">View Full Analytics</div>
+                    <div style="font-size:0.82rem; color:var(--text-secondary);">
+                        <a href="{{ url_for('analytics') }}" style="color:var(--secondary);">See all trends →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ── Quick Actions ── -->
+    <div class="dash-section">
+        <h3 class="dash-section-title">
+            <i class="fas fa-rocket" style="color:var(--accent);"></i> Quick Actions
+        </h3>
+        <div class="dash-actions-grid">
+
+            <div class="glass-card interactive action-card" style="position:relative; overflow:hidden;">
+                <div class="dash-action-glow" style="background:var(--primary);"></div>
+                <div style="position:relative; z-index:1;">
+                    <div class="dash-action-icon" style="color:var(--primary);">
+                        <i class="fas fa-microphone-alt"></i>
+                    </div>
+                    <div class="dash-action-title">AI Mock Interview</div>
+                    <p class="dash-action-desc">Voice-based technical interview simulation with real-time AI feedback.</p>
+                    <a href="{{ url_for('setup') }}" class="btn btn-primary" style="width:100%;">
+                        Start Session <i class="fas fa-arrow-right" style="font-size:0.8em;"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="glass-card interactive action-card" style="position:relative; overflow:hidden;">
+                <div class="dash-action-glow" style="background:var(--secondary);"></div>
+                <div style="position:relative; z-index:1;">
+                    <div class="dash-action-icon" style="color:var(--secondary);">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="dash-action-title">Prepare &amp; Learn</div>
+                    <p class="dash-action-desc">Premium cheat sheets, system design guides, and interview patterns.</p>
+                    <a href="{{ url_for('prep_materials') }}" class="btn btn-secondary" style="width:100%;">
+                        Access Materials
+                    </a>
+                </div>
+            </div>
+
+            <div class="glass-card interactive action-card" style="position:relative; overflow:hidden;">
+                <div class="dash-action-glow" style="background:var(--warning);"></div>
+                <div style="position:relative; z-index:1;">
+                    <div class="dash-action-icon" style="color:var(--warning);">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="dash-action-title">Skill Quiz</div>
+                    <p class="dash-action-desc">Rapid-fire technical quizzes to test and sharpen your knowledge.</p>
+                    <a href="{{ url_for('quiz') }}" class="btn btn-secondary" style="width:100%;">
+                        Take Quiz
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ── Recent Activity (now correctly inside the container) ── -->
+    <div class="dash-section">
+        <div class="dash-section-header">
+            <h3 class="dash-section-title">
+                <i class="fas fa-history" style="color:var(--secondary);"></i> Recent Activity
+            </h3>
+            <a href="{{ url_for('analytics') }}" class="btn btn-outline" style="padding:7px 14px; font-size:0.82rem;">
+                View Analytics
+            </a>
+        </div>
+
+        <div class="glass-card" style="padding:0; overflow:hidden;">
+            {% if interviews %}
+            <div class="table-responsive" style="width:100%; overflow-x:auto;">
+                <table class="table-clean" style="min-width:580px;">
+                    <thead>
+                        <tr>
+                            <th style="padding-left:24px;">Date</th>
+                            <th>Role &amp; Company</th>
+                            <th>Type</th>
+                            <th>Difficulty</th>
+                            <th style="text-align:right; padding-right:24px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for interview in interviews[:5] %}
+                        <tr>
+                            <td style="padding-left:24px; color:var(--text-secondary);">
+                                {{ interview.date_taken.strftime('%b %d, %Y') }}
+                            </td>
+                            <td>
+                                <div style="font-weight:600; color:white;">{{ interview.role }}</div>
+                                <div style="font-size:0.82rem; color:var(--text-secondary);">{{ interview.company }}</div>
+                            </td>
+                            <td><span class="badge badge-purple">{{ interview.interview_type }}</span></td>
+                            <td>
+                                {% if interview.difficulty == 'Easy' %}
+                                <span class="badge badge-green">Easy</span>
+                                {% elif interview.difficulty == 'Medium' %}
+                                <span class="badge badge-yellow">Medium</span>
+                                {% else %}
+                                <span class="badge" style="background:rgba(239,68,68,0.15); color:#fca5a5; border:1px solid rgba(239,68,68,0.25);">Hard</span>
+                                {% endif %}
+                            </td>
+                            <td style="text-align:right; padding-right:24px;">
+                                <a href="{{ url_for('view_report', interview_id=interview.id) }}" class="btn btn-secondary" style="padding:7px 14px; font-size:0.82rem;">
+                                    View Report
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="padding:56px 24px; text-align:center;">
+                <div style="width:64px; height:64px; background:rgba(255,255,255,0.04); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 20px; color:var(--text-muted); font-size:1.6rem;">
+                    <i class="fas fa-folder-open"></i>
+                </div>
+                <h3 style="margin-bottom:8px; font-size:1.05rem;">No interviews recorded</h3>
+                <p style="color:var(--text-secondary); max-width:340px; margin:0 auto 24px; font-size:0.9rem;">
+                    Start your first session to begin tracking progress.
+                </p>
+                <a href="{{ url_for('setup') }}" class="btn btn-primary">Start First Interview</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div><!-- /.container.dashboard-container -->
+
+<!-- Typing Effect -->
+<script>
+    (function () {
+        const el = document.getElementById('typing-hero');
+        const caret = document.getElementById('typing-caret');
+        if (!el) return;
+
+        const phrases = [
+            'Your AI coach is ready to help you master technical interviews with confidence.',
+            'Practice smarter, analyse your growth, and improve every single day.',
+            'Track your progress, strengthen weak areas, and become interview ready.'
+        ];
+
+        const TYPE_SPEED  = 42;
+        const ERASE_SPEED = 18;
+        const PAUSE_AFTER = 2400;
+        const PAUSE_ERASE = 500;
+        const MAX_LOOPS   = 1;
+
+        let phraseIdx = 0, charIdx = 0, erasing = false, loops = 0, stopped = false;
+
+        function tick() {
+            if (stopped) { if (caret) caret.style.display = 'none'; return; }
+            const current = phrases[phraseIdx];
+            if (!erasing) {
+                el.textContent = current.slice(0, charIdx + 1);
+                charIdx++;
+                if (charIdx === current.length) {
+                    const isLast = (phraseIdx === phrases.length - 1);
+                    if (isLast && loops >= MAX_LOOPS - 1) { stopped = true; if (caret) caret.style.animation = 'none'; return; }
+                    setTimeout(() => { erasing = true; tick(); }, PAUSE_AFTER);
+                    return;
+                }
+            } else {
+                el.textContent = current.slice(0, charIdx);
+                charIdx--;
+                if (charIdx < 0) {
+                    charIdx = 0; erasing = false;
+                    phraseIdx = (phraseIdx + 1) % phrases.length;
+                    if (phraseIdx === 0) loops++;
+                    setTimeout(tick, PAUSE_ERASE);
+                    return;
+                }
+            }
+            setTimeout(tick, erasing ? ERASE_SPEED : TYPE_SPEED);
+        }
+        setTimeout(tick, 800);
+    })();
+</script>
+
+<!-- Progress Ring Animation -->
+<script>
+    (function () {
+        const ring = document.getElementById('ring-path');
+        if (!ring) return;
+        const raw = parseInt('{{ days_practiced|default(0) }}', 10) || 0;
+        const circumference = 2 * Math.PI * 45;
+        const pct = Math.min(raw / 30, 1);
+        ring.style.strokeDasharray  = circumference;
+        ring.style.strokeDashoffset = circumference;
+        setTimeout(function () {
+            ring.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1)';
+            ring.style.strokeDashoffset = circumference * (1 - pct);
+        }, 400);
+    })();
+</script>
+{% endblock %}

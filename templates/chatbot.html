@@ -1,0 +1,41 @@
+{% extends 'index.html' %}
+{% block title %}AI Chatbot Coach{% endblock %}
+
+{% block content %}
+<div class="container chatbot-page-container">
+
+    <div style="text-align: center; margin-bottom: 24px;">
+        <h2 class="hero-heading-glow" style="font-size: 2rem; margin-bottom: 6px;">
+            Your Personal <span class="text-gradient-purple">AI Coach</span>
+        </h2>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">
+            Ask questions, get tips, and practice anytime.
+        </p>
+    </div>
+
+    <div class="full-chat-window">
+        <div class="chatbot-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div
+                    style="width: 36px; height: 36px; background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.25); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 0.95rem;">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h4>AI Assistant</h4>
+            </div>
+            <span class="status">Online</span>
+        </div>
+        <div class="chatbot-body">
+            <div class="message ai-message">Hello! I'm ready to help you prepare for your next big interview. What's on
+                your mind?</div>
+            <div class="message user-message">How should I answer "Tell me about yourself"?</div>
+            <div class="message ai-message">Great question! You should structure your answer like a story, covering your
+                past, present, and future. Start with a brief overview of your experience, then connect it to the role
+                you're applying for, and finish with why you're excited about this opportunity.</div>
+        </div>
+        <div class="chatbot-footer">
+            <input type="text" placeholder="Type your message here...">
+            <button><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+{% endblock %}

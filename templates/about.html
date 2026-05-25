@@ -1,0 +1,206 @@
+{% extends "index.html" %}
+{% block title %}About PraYas - AI Interview Platform{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+    .about-page { max-width: 1100px; margin: 0 auto; padding: 60px 24px 80px; }
+    .about-hero { text-align: center; margin-bottom: 70px; animation: fadeSlideDown 0.6s ease both; }
+    .about-badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 6px 18px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 1px;
+        background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.25); color: #c4b5fd;
+        margin-bottom: 22px;
+    }
+    .about-hero h1 { font-size: 3rem; font-weight: 800; color: #fff; margin-bottom: 18px; line-height: 1.15; }
+    .about-hero h1 span { background: linear-gradient(135deg,#a78bfa,#818cf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .about-hero p { font-size: 1.1rem; color: rgba(255,255,255,0.6); max-width: 620px; margin: 0 auto; line-height: 1.7; }
+
+    /* Mission */
+    .mission-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 64px; }
+    .mission-card {
+        background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 20px; padding: 36px; position: relative; overflow: hidden;
+        transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .mission-card:hover { transform: translateY(-4px); border-color: rgba(139,92,246,0.3); }
+    .mission-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .mission-card.purple::before { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+    .mission-card.cyan::before { background: linear-gradient(90deg, #06b6d4, #22d3ee); }
+    .mission-icon { font-size: 2rem; margin-bottom: 16px; }
+    .mission-card h3 { font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 12px; }
+    .mission-card p { color: rgba(255,255,255,0.6); line-height: 1.7; font-size: 0.95rem; }
+
+    /* Team */
+    .section-title { text-align: center; font-size: 1.8rem; font-weight: 700; color: #fff; margin-bottom: 10px; }
+    .section-sub { text-align: center; color: rgba(255,255,255,0.5); font-size: 0.95rem; margin-bottom: 40px; }
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 64px; }
+    .team-card {
+        background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 20px; padding: 32px 24px; text-align: center;
+        transition: transform 0.3s ease; cursor: default;
+    }
+    .team-card:hover { transform: translateY(-5px); border-color: rgba(139,92,246,0.3); }
+    .team-avatar {
+        width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 16px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2rem; font-weight: 700; color: #fff;
+        background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    }
+    .team-card h4 { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 5px; }
+    .team-card span { font-size: 0.82rem; color: #a78bfa; font-weight: 600; display: block; margin-bottom: 12px; }
+    .team-card p { font-size: 0.85rem; color: rgba(255,255,255,0.5); line-height: 1.55; }
+    .team-links { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
+    .team-links a { color: rgba(255,255,255,0.4); font-size: 1rem; transition: color 0.2s; }
+    .team-links a:hover { color: #a78bfa; }
+
+    /* Stats */
+    .stats-row { display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; margin-bottom: 64px; }
+    .stat-box { text-align: center; padding: 28px 36px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; min-width: 140px; }
+    .stat-box .num { font-size: 2.4rem; font-weight: 800; color: #a78bfa; line-height: 1; }
+    .stat-box .lbl { font-size: 0.82rem; color: rgba(255,255,255,0.5); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 6px; }
+
+    /* Values */
+    .values-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 64px; }
+    .value-card {
+        background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 16px; padding: 28px 22px; text-align: center;
+        transition: transform 0.3s ease;
+    }
+    .value-card:hover { transform: translateY(-4px); }
+    .value-icon { font-size: 1.8rem; margin-bottom: 12px; }
+    .value-card h4 { font-size: 0.95rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .value-card p { font-size: 0.82rem; color: rgba(255,255,255,0.5); line-height: 1.5; }
+
+    /* CTA */
+    .about-cta { text-align: center; padding: 52px 24px; background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.15); border-radius: 22px; }
+    .about-cta h3 { font-size: 1.6rem; font-weight: 700; color: #fff; margin-bottom: 10px; }
+    .about-cta p { color: rgba(255,255,255,0.55); margin-bottom: 26px; }
+    .about-cta-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+    @keyframes fadeSlideDown { from { opacity:0; transform: translateY(-14px); } to { opacity:1; transform: translateY(0); } }
+    @media (max-width: 768px) {
+        .about-hero h1 { font-size: 2.1rem; }
+        .mission-grid { grid-template-columns: 1fr; }
+        .stats-row { gap: 16px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="about-page">
+
+    <!-- HERO -->
+    <div class="about-hero">
+        <div class="about-badge"><i class="fas fa-brain"></i> About PraYas</div>
+        <h1>Built to help you <span>Land your Dream Job</span></h1>
+        <p>PraYas is an AI-powered interview preparation platform that combines cutting-edge technology with proven coaching methods to help candidates succeed in competitive job markets.</p>
+    </div>
+
+    <!-- MISSION & VISION -->
+    <div class="mission-grid">
+        <div class="mission-card purple">
+            <div class="mission-icon">🎯</div>
+            <h3>Our Mission</h3>
+            <p>To democratize interview preparation by giving every candidate — regardless of background — access to world-class AI coaching, personalized feedback, and structured practice that turns potential into placement.</p>
+        </div>
+        <div class="mission-card cyan">
+            <div class="mission-icon">🔭</div>
+            <h3>Our Vision</h3>
+            <p>A world where no qualified candidate loses a job offer due to lack of preparation. We envision PraYas as the go-to platform for interview readiness across every industry and skill level globally.</p>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+        <div class="stat-box"><div class="num">{{ user_count or '100+' }}</div><div class="lbl">Students Trained</div></div>
+        <div class="stat-box"><div class="num">95%</div><div class="lbl">Success Rate</div></div>
+        <div class="stat-box"><div class="num">500+</div><div class="lbl">Companies</div></div>
+        <div class="stat-box"><div class="num">24/7</div><div class="lbl">AI Support</div></div>
+    </div>
+
+    <!-- TEAM -->
+    <div class="section-title">Meet the Team</div>
+    <div class="section-sub">The passionate minds behind PraYas</div>
+    <div class="team-grid">
+        <div class="team-card">
+            <div class="team-avatar">Y</div>
+            <h4>Yash Lawankar</h4>
+            <span>Founder & Lead Developer</span>
+            <p>B.Tech student passionate about AI and building tools that make a real difference in people's careers.</p>
+            <div class="team-links">
+                <a href="https://github.com/devloperYash" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+                <a href="https://www.linkedin.com/in/yash-lawankar-17a752259/" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+        <div class="team-card">
+            <div class="team-avatar" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">G</div>
+            <h4>Gauri Garole</h4>
+            <span>Core Team Member</span>
+            <p>Dedicated to creating seamless user experiences and driving the platform's vision forward.</p>
+            <div class="team-links">
+                <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
+                <a href="https://www.linkedin.com/in/gauri-garole-a96411256" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+        <div class="team-card">
+            <div class="team-avatar" style="background: linear-gradient(135deg, #3b82f6, #10b981);">P</div>
+            <h4>Priyanshu Fengade</h4>
+            <span>Core Team Member</span>
+            <p>Focused on backend robustness and ensuring high-quality AI-driven interview simulations.</p>
+            <div class="team-links">
+                <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
+                <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+        <div class="team-card">
+            <div class="team-avatar" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">M</div>
+            <h4>Manthan Bhatjode</h4>
+            <span>Core Team Member</span>
+            <p>Expertise in data analysis and optimizing platform performance for all users.</p>
+            <div class="team-links">
+                <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
+                <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- VALUES -->
+    <div class="section-title">Our Core Values</div>
+    <div class="section-sub">Principles that guide every decision we make</div>
+    <div class="values-grid">
+        <div class="value-card">
+            <div class="value-icon">🤝</div>
+            <h4>Accessibility</h4>
+            <p>World-class interview prep should be available to everyone, not just those who can afford expensive coaching.</p>
+        </div>
+        <div class="value-card">
+            <div class="value-icon">🔒</div>
+            <h4>Privacy First</h4>
+            <p>Your data is yours. We never sell or share your interview sessions or personal information with third parties.</p>
+        </div>
+        <div class="value-card">
+            <div class="value-icon">🚀</div>
+            <h4>Continuous Growth</h4>
+            <p>We constantly improve PraYas based on user feedback to ensure the most effective preparation experience.</p>
+        </div>
+        <div class="value-card">
+            <div class="value-icon">💡</div>
+            <h4>Real Feedback</h4>
+            <p>Honest, constructive AI feedback that actually helps you improve — not just feel good about your performance.</p>
+        </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="about-cta">
+        <h3>Ready to start your success story?</h3>
+        <p>Join thousands of students who are already preparing smarter with PraYas.</p>
+        <div class="about-cta-btns">
+            <a href="{{ url_for('register') }}" class="btn btn-primary"><i class="fas fa-rocket"></i> Get Started Free</a>
+            <a href="{{ url_for('login') }}" class="btn btn-secondary"><i class="fas fa-sign-in-alt"></i> Login</a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

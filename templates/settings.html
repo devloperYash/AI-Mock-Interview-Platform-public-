@@ -1,0 +1,22 @@
+{% extends "admin_base.html" %}
+
+{% block content %}
+<div class="top-bar">
+    <div>
+        <h1 style="margin:0; font-size:1.8rem;">Platform Settings</h1>
+        <p style="color:var(--text-muted); margin:5px 0 0;">Configure system parameters.</p>
+    </div>
+</div>
+
+<div
+    style="background:var(--surface-1); padding:30px; border-radius:16px; border:1px solid var(--border); max-width:600px;">
+    <p style="color:var(--text-muted);">Settings are currently managed via environment variables (e.g., API keys,
+        database URI).</p>
+    <p style="color:var(--text-muted);">Future updates will allow UI-based configuration here.</p>
+
+    <div
+        style="margin-top:20px; padding:15px; background:rgba(34, 197, 94, 0.1); border:1px solid rgba(34, 197, 94, 0.2); border-radius:8px; color:#22c55e;">
+        <i class="fas fa-check-circle"></i> System Status: Operational
+    </div>
+</div>
+{% endblock %}

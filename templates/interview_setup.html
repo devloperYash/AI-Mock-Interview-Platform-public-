@@ -1,0 +1,1091 @@
+{% extends "index.html" %}
+
+{% block title %}Interview Setup - PraYas{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+    /* =============================================
+       INTERVIEW SETUP — Premium Centered Layout
+       No dead space. Balanced 45/55 grid.
+       ============================================= */
+
+    /* Override the parent .container to avoid double-nesting issues */
+    .setup-page-wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 24px;
+        min-height: calc(100vh - 80px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* --- FLOATING GLOW DOTS (background accents) --- */
+    .setup-page-wrapper::before,
+    .setup-page-wrapper::after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .setup-page-wrapper::before {
+        width: 8px;
+        height: 8px;
+        background: rgba(139, 92, 246, 0.45);
+        box-shadow: 0 0 24px rgba(139, 92, 246, 0.3);
+        top: 12%;
+        right: 8%;
+        animation: glowFloat1 8s ease-in-out infinite;
+    }
+
+    .setup-page-wrapper::after {
+        width: 6px;
+        height: 6px;
+        background: rgba(6, 182, 212, 0.4);
+        box-shadow: 0 0 20px rgba(6, 182, 212, 0.25);
+        bottom: 18%;
+        left: 5%;
+        animation: glowFloat2 10s ease-in-out infinite;
+    }
+
+    .glow-dot-3 {
+        position: absolute;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: rgba(236, 72, 153, 0.35);
+        box-shadow: 0 0 18px rgba(236, 72, 153, 0.2);
+        top: 65%;
+        right: 15%;
+        animation: glowFloat3 12s ease-in-out infinite;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    @keyframes glowFloat1 {
+
+        0%,
+        100% {
+            transform: translate(0, 0) scale(1);
+            opacity: 0.7;
+        }
+
+        50% {
+            transform: translate(-12px, 18px) scale(1.3);
+            opacity: 1;
+        }
+    }
+
+    @keyframes glowFloat2 {
+
+        0%,
+        100% {
+            transform: translate(0, 0) scale(1);
+            opacity: 0.6;
+        }
+
+        50% {
+            transform: translate(15px, -10px) scale(1.2);
+            opacity: 1;
+        }
+    }
+
+    @keyframes glowFloat3 {
+
+        0%,
+        100% {
+            transform: translate(0, 0) scale(1);
+            opacity: 0.5;
+        }
+
+        50% {
+            transform: translate(-8px, -14px) scale(1.4);
+            opacity: 0.9;
+        }
+    }
+
+    /* --- MAIN 2-COLUMN GRID --- */
+    .setup-grid {
+        display: grid;
+        grid-template-columns: 45% 55%;
+        gap: 0;
+        width: 100%;
+        border-radius: 22px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 8px 48px rgba(0, 0, 0, 0.28), 0 0 80px rgba(139, 92, 246, 0.04);
+        position: relative;
+        z-index: 1;
+        animation: gridIn 0.6s ease both;
+    }
+
+    /* Subtle radial glow behind the card */
+    .setup-grid::before {
+        content: '';
+        position: absolute;
+        top: 15%;
+        left: -80px;
+        width: 450px;
+        height: 450px;
+        background: radial-gradient(circle, rgba(110, 70, 210, 0.06), transparent 70%);
+        filter: blur(70px);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    /* ========== LEFT COLUMN: Hero + Info ========== */
+    .setup-left {
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(14px);
+        padding: 48px 36px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        border-right: 1px solid rgba(255, 255, 255, 0.06);
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Radial glow behind hero text */
+    .setup-left::before {
+        content: '';
+        position: absolute;
+        top: 20%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 300px;
+        height: 250px;
+        background: radial-gradient(ellipse, rgba(110, 70, 210, 0.08), rgba(40, 80, 170, 0.04), transparent 70%);
+        filter: blur(50px);
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .setup-left h1 {
+        font-size: 2.4rem;
+        font-weight: 700;
+        line-height: 1.18;
+        margin-bottom: 14px;
+        color: #fff;
+        position: relative;
+    }
+
+    /* Gradient text on "Mock Interview" */
+    .hero-gradient-text {
+        background: linear-gradient(135deg, #a78bfa, #7c3aed, #c084fc);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        position: relative;
+        display: inline-block;
+    }
+
+    /* Animated glow underline for "Mock Interview" */
+    .hero-gradient-text::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(90deg, rgba(139, 92, 246, 0.6), rgba(192, 132, 252, 0.3), rgba(6, 182, 212, 0.2), transparent);
+        border-radius: 2px;
+        animation: glowLine 3s ease-in-out infinite;
+    }
+
+    @keyframes glowLine {
+
+        0%,
+        100% {
+            opacity: 0.5;
+            transform: scaleX(0.8);
+            transform-origin: left;
+        }
+
+        50% {
+            opacity: 1;
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+    }
+
+    .setup-left .hero-sub {
+        color: rgba(255, 255, 255, 0.65);
+        font-size: 1rem;
+        line-height: 1.65;
+        margin-bottom: 32px;
+    }
+
+    /* Feature bullets */
+    .feature-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 36px;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 0.92rem;
+        color: rgba(255, 255, 255, 0.78);
+        transition: transform 0.2s ease;
+    }
+
+    .feature-item:hover {
+        transform: translateX(4px);
+    }
+
+    .feature-dot {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feature-item:hover .feature-dot {
+        transform: scale(1.08);
+    }
+
+    /* AI Ready chip */
+    .ai-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 16px;
+        border-radius: 10px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        background: rgba(16, 185, 129, 0.08);
+        border: 1px solid rgba(16, 185, 129, 0.22);
+        color: #6ee7b7;
+        width: fit-content;
+        margin-bottom: 24px;
+        animation: fadeSlideIn 0.5s ease 0.2s both;
+    }
+
+    .ai-chip::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 6px #10b981;
+        animation: dotPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.4;
+        }
+    }
+
+    /* Sidebar AI tip */
+    .left-tip {
+        margin-top: auto;
+        padding: 18px 20px;
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.06), rgba(6, 182, 212, 0.03));
+        border: 1px solid rgba(139, 92, 246, 0.10);
+        border-radius: 14px;
+        animation: fadeSlideIn 0.5s ease 0.6s both;
+    }
+
+    .left-tip-label {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #a78bfa;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .left-tip p {
+        margin: 0;
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        line-height: 1.5;
+    }
+
+    /* ========== RIGHT COLUMN: Wizard Form ========== */
+    .setup-right {
+        background: rgba(255, 255, 255, 0.025);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        padding: 36px 40px;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* ===== PROGRESS TIMELINE (enhanced) ===== */
+    .progress-bar-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 32px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .prog-step {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        opacity: 0.35;
+        transition: all 0.35s ease;
+    }
+
+    .prog-step.active {
+        opacity: 1;
+    }
+
+    .prog-step.completed {
+        opacity: 0.8;
+    }
+
+    .prog-dot {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.04);
+        border: 2px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        transition: all 0.35s ease;
+        position: relative;
+    }
+
+    .prog-step.active .prog-dot {
+        background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        color: white;
+        border-color: transparent;
+        box-shadow: 0 0 20px rgba(139, 92, 246, 0.4), 0 0 6px rgba(139, 92, 246, 0.6);
+        animation: dotGlowPulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes dotGlowPulse {
+
+        0%,
+        100% {
+            box-shadow: 0 0 14px rgba(139, 92, 246, 0.35), 0 0 4px rgba(139, 92, 246, 0.5);
+        }
+
+        50% {
+            box-shadow: 0 0 24px rgba(139, 92, 246, 0.5), 0 0 8px rgba(139, 92, 246, 0.7);
+        }
+    }
+
+    .prog-step.completed .prog-dot {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--success);
+        border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .prog-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        transition: color 0.3s ease;
+    }
+
+    .prog-step.active .prog-label {
+        color: var(--text-main);
+    }
+
+    .prog-step.completed .prog-label {
+        color: var(--text-secondary);
+    }
+
+    /* Connector line */
+    .prog-line {
+        flex: 0 0 32px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 2px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .prog-line::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, rgba(16, 185, 129, 0.5), rgba(139, 92, 246, 0.3));
+        border-radius: 2px;
+        transition: width 0.5s ease;
+    }
+
+    .prog-line.filled::after {
+        width: 100%;
+    }
+
+    /* Step chip above title */
+    .step-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 14px;
+        border-radius: 8px;
+        font-size: 0.70rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        background: rgba(139, 92, 246, 0.07);
+        border: 1px solid rgba(139, 92, 246, 0.12);
+        color: #a78bfa;
+        margin-bottom: 14px;
+        width: fit-content;
+    }
+
+    /* Step panel animation */
+    .step-panel {
+        display: none;
+        animation: stepFade 0.4s ease both;
+        flex: 1;
+        flex-direction: column;
+    }
+
+    .step-panel.active {
+        display: flex;
+    }
+
+    @keyframes stepFade {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .wizard-title {
+        font-size: 1.85rem;
+        margin-bottom: 6px;
+        background: linear-gradient(135deg, #fff, #c7d2e0);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        line-height: 1.2;
+    }
+
+    .wizard-desc {
+        color: var(--text-secondary);
+        margin-bottom: 28px;
+        font-size: 0.96rem;
+        line-height: 1.6;
+    }
+
+    /* ===== OPTIONS GRID (Experience + Interview Type) ===== */
+    .options-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+
+    .option-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1.5px solid rgba(255, 255, 255, 0.07);
+        border-radius: 16px;
+        padding: 24px 16px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .option-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.06), transparent 60%);
+        opacity: 0;
+        transition: opacity 0.3s;
+        border-radius: 16px;
+    }
+
+    .option-card:hover {
+        border-color: rgba(255, 255, 255, 0.18);
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    }
+
+    .option-card:hover::before {
+        opacity: 1;
+    }
+
+    /* Active / selected card */
+    input[type="radio"]:checked+.option-card {
+        background: rgba(139, 92, 246, 0.10);
+        border-color: rgba(139, 92, 246, 0.50);
+        box-shadow: 0 0 22px rgba(139, 92, 246, 0.12), 0 6px 24px rgba(0, 0, 0, 0.14);
+    }
+
+    input[type="radio"]:checked+.option-card::before {
+        opacity: 1;
+    }
+
+    input[type="radio"]:checked+.option-card .card-icon {
+        color: var(--primary);
+        transform: scale(1.18);
+        filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.4));
+    }
+
+    .card-icon {
+        font-size: 2.2rem;
+        margin-bottom: 12px;
+        color: var(--text-muted);
+        transition: all 0.3s ease;
+        position: relative;
+        z-index: 1;
+    }
+
+    .card-title {
+        font-weight: 600;
+        font-size: 0.93rem;
+        color: var(--text-main);
+        position: relative;
+        z-index: 1;
+    }
+
+    .card-sub {
+        font-size: 0.76rem;
+        color: var(--text-secondary);
+        margin-top: 4px;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Upload Zone */
+    .upload-zone {
+        border: 2px dashed rgba(255, 255, 255, 0.07);
+        border-radius: 16px;
+        padding: 32px;
+        text-align: center;
+        background: rgba(15, 23, 42, 0.2);
+        position: relative;
+        transition: all 0.3s;
+    }
+
+    .upload-zone:hover {
+        border-color: rgba(6, 182, 212, 0.3);
+        background: rgba(6, 182, 212, 0.03);
+    }
+
+    /* Footer buttons */
+    .wizard-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: auto;
+        padding-top: 24px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Primary button glow pulse */
+    .wizard-footer .btn-primary {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .wizard-footer .btn-primary::after {
+        content: '';
+        position: absolute;
+        inset: -2px;
+        border-radius: inherit;
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(124, 58, 237, 0.1));
+        z-index: -1;
+        animation: btnGlowPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes btnGlowPulse {
+
+        0%,
+        100% {
+            opacity: 0.4;
+            transform: scale(1);
+        }
+
+        50% {
+            opacity: 0.8;
+            transform: scale(1.04);
+        }
+    }
+
+    /* Preview strip (step 3) */
+    .preview-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-top: 22px;
+    }
+
+    .preview-card {
+        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 12px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .preview-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .pv-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.88rem;
+        flex-shrink: 0;
+    }
+
+    .pv-label {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .pv-value {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    /* ===== FADE-IN ANIMATIONS ===== */
+    @keyframes fadeSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .setup-left h1 {
+        animation: fadeSlideIn 0.5s ease 0.15s both;
+    }
+
+    .setup-left .hero-sub {
+        animation: fadeSlideIn 0.5s ease 0.3s both;
+    }
+
+    .feature-list {
+        animation: fadeSlideIn 0.5s ease 0.45s both;
+    }
+
+    /* ========== PAGE ENTRANCE ========== */
+    @keyframes gridIn {
+        from {
+            opacity: 0;
+            transform: translateY(18px) scale(0.99);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 900px) {
+        .setup-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .setup-left {
+            border-right: none;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 28px 24px;
+        }
+
+        .feature-list {
+            display: none;
+        }
+
+        .left-tip {
+            display: none;
+        }
+
+        .setup-right {
+            padding: 24px 20px;
+        }
+
+        .options-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .preview-row {
+            grid-template-columns: 1fr;
+        }
+
+        .setup-left h1 {
+            font-size: 1.8rem;
+        }
+
+        .setup-page-wrapper {
+            padding: 24px 16px;
+            align-items: flex-start;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .options-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="setup-page-wrapper">
+    <!-- Floating glow dot #3 -->
+    <div class="glow-dot-3"></div>
+
+    <div class="setup-grid">
+
+        <!-- ========== LEFT COLUMN: Hero + Info ========== -->
+        <div class="setup-left">
+            <div class="ai-chip">AI Ready</div>
+
+            <h1>Start Your AI<br><span class="hero-gradient-text">Mock Interview</span></h1>
+
+            <p class="hero-sub">
+                Choose your role, configure preferences, and practice with real-time AI feedback.
+            </p>
+
+            <div class="feature-list">
+                <div class="feature-item">
+                    <div class="feature-dot" style="background: rgba(139,92,246,0.10); color: var(--primary);">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <span>Real-time AI feedback</span>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-dot" style="background: rgba(6,182,212,0.10); color: var(--secondary);">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <span>Role-based questions</span>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-dot" style="background: rgba(16,185,129,0.10); color: var(--success);">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <span>Performance analytics</span>
+                </div>
+            </div>
+
+            <div class="left-tip">
+                <div class="left-tip-label"><i class="fas fa-lightbulb"></i> AI Tip</div>
+                <p>Clear structured answers improve scoring. Try using the STAR method for behavioral questions.</p>
+            </div>
+        </div>
+
+        <!-- ========== RIGHT COLUMN: Wizard Form ========== -->
+        <form action="{{ url_for('setup') }}" method="post" enctype="multipart/form-data" class="setup-right"
+            id="setupForm">
+
+            <!-- Progress bar -->
+            <div class="progress-bar-row">
+                <div class="prog-step active" id="ind-1">
+                    <div class="prog-dot"><span class="prog-num">1</span></div>
+                    <span class="prog-label">Identity</span>
+                </div>
+                <div class="prog-line" id="line-1"></div>
+                <div class="prog-step" id="ind-2">
+                    <div class="prog-dot"><span class="prog-num">2</span></div>
+                    <span class="prog-label">Target</span>
+                </div>
+                <div class="prog-line" id="line-2"></div>
+                <div class="prog-step" id="ind-3">
+                    <div class="prog-dot"><span class="prog-num">3</span></div>
+                    <span class="prog-label">Config</span>
+                </div>
+            </div>
+
+            <!-- STEP 1: IDENTITY -->
+            <div class="step-panel active" id="step-1">
+                <div class="step-chip">Step 1 of 3 — Identity Setup</div>
+                <h2 class="wizard-title">Who is joining us?</h2>
+                <p class="wizard-desc">Tell us about yourself so the AI can calibrate nicely.</p>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" value="{{ current_user.name or current_user.email }}"
+                        placeholder="Enter your full name" required style="font-size: 1rem; padding: 14px 18px;">
+                </div>
+
+                <div class="form-group" style="margin-top: 24px;">
+                    <label>Experience Level</label>
+                    <div class="options-grid">
+                        <label>
+                            <input type="radio" name="experience" value="Fresher" checked style="display:none;">
+                            <div class="option-card">
+                                <i class="fas fa-seedling card-icon"></i>
+                                <div class="card-title">Fresher</div>
+                                <div class="card-sub">0-1 Years</div>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="radio" name="experience" value="Mid-Level" style="display:none;">
+                            <div class="option-card">
+                                <i class="fas fa-briefcase card-icon"></i>
+                                <div class="card-title">Mid-Level</div>
+                                <div class="card-sub">2-5 Years</div>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="radio" name="experience" value="Senior" style="display:none;">
+                            <div class="option-card">
+                                <i class="fas fa-chess-king card-icon"></i>
+                                <div class="card-title">Senior</div>
+                                <div class="card-sub">5+ Years</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="wizard-footer">
+                    <button type="button" class="btn btn-primary btn-lg" onclick="nextStep(2)">
+                        Continue <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 2: TARGET -->
+            <div class="step-panel" id="step-2">
+                <div class="step-chip">Step 2 of 3 — Target Setup</div>
+                <h2 class="wizard-title">Define Your Goal</h2>
+                <p class="wizard-desc">Where are you aiming? The AI will roleplay accordingly.</p>
+
+                <div class="form-group">
+                    <label>Target Role</label>
+                    <input type="text" name="role" placeholder="e.g. Senior Frontend Engineer" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Dream Company</label>
+                    <input type="text" name="company" placeholder="e.g. Google, Airbnb, Stripe" required>
+                </div>
+
+                <div class="form-group" style="margin-top: 20px;">
+                    <label>Resume (Optional)</label>
+                    <div class="upload-zone">
+                        <input type="file" name="resume" accept=".pdf"
+                            style="position: absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor: pointer;"
+                            onchange="showFileName(this)">
+                        <i class="fas fa-cloud-upload-alt"
+                            style="font-size: 1.6rem; color: var(--secondary); margin-bottom: 8px;"></i>
+                        <h3 id="file-label" style="font-size: 1rem; margin-bottom: 3px; color: var(--text-main);">Drop
+                            PDF here</h3>
+                        <p style="margin:0; font-size: 0.82rem; color: var(--text-secondary);">Max 10MB.</p>
+                    </div>
+                </div>
+
+                <div class="wizard-footer">
+                    <button type="button" class="btn btn-secondary btn-lg" onclick="prevStep(1)">Back</button>
+                    <button type="button" class="btn btn-primary btn-lg" onclick="nextStep(3)">
+                        Next Step <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: CONFIG -->
+            <div class="step-panel" id="step-3">
+                <div class="step-chip">Step 3 of 3 — Final Config</div>
+                <h2 class="wizard-title">Final Configuration</h2>
+                <p class="wizard-desc">Select the type of simulation you want to run.</p>
+
+                <div class="form-group">
+                    <label>Interview Focus</label>
+                    <div class="options-grid">
+                        <label>
+                            <input type="radio" name="interview_type" value="Technical" checked style="display:none;">
+                            <div class="option-card">
+                                <i class="fas fa-code card-icon"></i>
+                                <div class="card-title">Technical</div>
+                                <div class="card-sub">DSA & Coding</div>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="radio" name="interview_type" value="Behavioral" style="display:none;">
+                            <div class="option-card">
+                                <i class="fas fa-user-friends card-icon"></i>
+                                <div class="card-title">Behavioral</div>
+                                <div class="card-sub">Culture Fit</div>
+                            </div>
+                        </label>
+                        <label>
+                            <input type="radio" name="interview_type" value="System Design" style="display:none;">
+                            <div class="option-card">
+                                <i class="fas fa-project-diagram card-icon"></i>
+                                <div class="card-title">System Design</div>
+                                <div class="card-sub">Architecture</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Hidden Defaults (UNCHANGED) -->
+                <input type="hidden" name="domain" value="Software Engineering">
+                <input type="hidden" name="language" value="English">
+                <input type="hidden" name="difficulty" value="Medium">
+
+                <!-- Interview Preview -->
+                <div class="preview-row">
+                    <div class="preview-card">
+                        <div class="pv-icon" style="background: rgba(139,92,246,0.10); color: var(--primary);">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <div>
+                            <div class="pv-label">Role</div>
+                            <div class="pv-value" id="preview-role">—</div>
+                        </div>
+                    </div>
+                    <div class="preview-card">
+                        <div class="pv-icon" style="background: rgba(6,182,212,0.10); color: var(--secondary);">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <div class="pv-label">Duration</div>
+                            <div class="pv-value">~20 min</div>
+                        </div>
+                    </div>
+                    <div class="preview-card">
+                        <div class="pv-icon" style="background: rgba(245,158,11,0.10); color: var(--warning);">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div>
+                            <div class="pv-label">AI Level</div>
+                            <div class="pv-value">Medium</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wizard-footer">
+                    <button type="button" class="btn btn-secondary btn-lg" onclick="prevStep(2)">Back</button>
+                    <button type="submit" class="btn btn-primary btn-lg"
+                        style="padding-left: 32px; padding-right: 32px;">
+                        Initiate Session <i class="fas fa-rocket" style="margin-left: 8px;"></i>
+                    </button>
+                </div>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- ALL ORIGINAL JS — UNCHANGED LOGIC -->
+<script>
+    function nextStep(step) {
+        const currentPanel = document.querySelector('.step-panel.active');
+        const inputs = currentPanel.querySelectorAll('input[required]');
+        let valid = true;
+        inputs.forEach(i => {
+            if (!i.value) {
+                valid = false;
+                i.style.borderColor = 'var(--danger)';
+            } else {
+                i.style.borderColor = 'var(--glass-border)';
+            }
+        });
+        if (valid) goToStep(step);
+    }
+
+    function prevStep(step) {
+        goToStep(step);
+    }
+
+    function goToStep(step) {
+        // Switch Panels
+        document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('step-' + step).classList.add('active');
+
+        // Update progress indicators
+        for (let i = 1; i <= 3; i++) {
+            const ind = document.getElementById('ind-' + i);
+            ind.classList.remove('active', 'completed');
+            if (i < step) ind.classList.add('completed');
+            if (i === step) ind.classList.add('active');
+        }
+
+        // Update connector lines
+        for (let i = 1; i <= 2; i++) {
+            const line = document.getElementById('line-' + i);
+            if (i < step) {
+                line.classList.add('filled');
+            } else {
+                line.classList.remove('filled');
+            }
+        }
+    }
+
+    function showFileName(input) {
+        if (input.files && input.files[0]) {
+            const label = document.getElementById('file-label');
+            label.innerText = input.files[0].name;
+            label.style.color = 'var(--success)';
+        }
+    }
+
+    // Live preview: update role in preview card
+    document.addEventListener('DOMContentLoaded', function () {
+        const roleInput = document.querySelector('input[name="role"]');
+        const previewRole = document.getElementById('preview-role');
+        if (roleInput && previewRole) {
+            roleInput.addEventListener('input', function () {
+                previewRole.textContent = this.value || '—';
+            });
+        }
+    });
+</script>
+{% endblock %}

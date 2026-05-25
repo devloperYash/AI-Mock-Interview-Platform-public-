@@ -1,0 +1,125 @@
+{% extends "index.html" %}
+{% block title %}Terms of Use - PraYas{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+    .legal-page { max-width: 820px; margin: 0 auto; padding: 60px 24px 80px; }
+    .legal-hero { text-align: center; margin-bottom: 52px; }
+    .legal-badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 6px 18px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 1px;
+        background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.3); color: #22d3ee;
+        margin-bottom: 20px;
+    }
+    .legal-hero h1 { font-size: 2.4rem; font-weight: 800; color: #fff; margin-bottom: 12px; }
+    .legal-hero .last-updated { font-size: 0.84rem; color: rgba(255,255,255,0.4); }
+    .legal-toc { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 24px 28px; margin-bottom: 40px; }
+    .legal-toc h4 { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.5); margin-bottom: 14px; }
+    .legal-toc ol { padding-left: 18px; margin: 0; }
+    .legal-toc li { margin-bottom: 8px; }
+    .legal-toc a { color: #22d3ee; font-size: 0.9rem; text-decoration: none; font-weight: 500; }
+    .legal-toc a:hover { text-decoration: underline; }
+    .legal-section { margin-bottom: 40px; }
+    .legal-section h2 { font-size: 1.2rem; font-weight: 700; color: #fff; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.07); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .legal-section h2 i { color: #22d3ee; font-size: 1rem; }
+    .legal-section p { color: rgba(255,255,255,0.6); line-height: 1.75; font-size: 0.95rem; margin-bottom: 14px; }
+    .legal-section ul { padding-left: 20px; color: rgba(255,255,255,0.6); font-size: 0.95rem; line-height: 1.8; }
+    .legal-section ul li { margin-bottom: 6px; }
+    .legal-section strong { color: rgba(255,255,255,0.85); }
+    .legal-highlight { background: rgba(6,182,212,0.07); border-left: 3px solid #06b6d4; border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 20px 0; color: rgba(255,255,255,0.65); font-size: 0.92rem; line-height: 1.65; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="legal-page">
+
+    <div class="legal-hero">
+        <div class="legal-badge"><i class="fas fa-file-contract"></i> Legal</div>
+        <h1>Terms of Use</h1>
+        <div class="last-updated">Last updated: April 2025 &nbsp;·&nbsp; Effective immediately</div>
+    </div>
+
+    <div class="legal-toc">
+        <h4>Contents</h4>
+        <ol>
+            <li><a href="#acceptance">Acceptance of Terms</a></li>
+            <li><a href="#account">Account Responsibilities</a></li>
+            <li><a href="#use-policy">Acceptable Use</a></li>
+            <li><a href="#ip">Intellectual Property</a></li>
+            <li><a href="#disclaimer">Disclaimers</a></li>
+            <li><a href="#termination">Termination</a></li>
+            <li><a href="#changes">Changes to Terms</a></li>
+        </ol>
+    </div>
+
+    <div class="legal-highlight">
+        <strong>TL;DR:</strong> Use PraYas ethically, don't misuse the AI, and respect other users. We own the platform but you own your data. Be excellent.
+    </div>
+
+    <div class="legal-section" id="acceptance">
+        <h2><i class="fas fa-handshake"></i> 1. Acceptance of Terms</h2>
+        <p>By accessing or using PraYas ("the Platform"), you agree to be bound by these Terms of Use. If you do not agree with any part of these terms, you may not use the Platform.</p>
+        <p>These terms apply to all visitors, users, and others who access or use the service.</p>
+    </div>
+
+    <div class="legal-section" id="account">
+        <h2><i class="fas fa-user-shield"></i> 2. Account Responsibilities</h2>
+        <p>When you create an account on PraYas, you are responsible for:</p>
+        <ul>
+            <li>Maintaining the confidentiality of your login credentials.</li>
+            <li>All activities that occur under your account.</li>
+            <li>Providing accurate and truthful registration information.</li>
+            <li>Notifying us immediately of any unauthorized use of your account.</li>
+        </ul>
+        <p>You must be at least <strong>13 years of age</strong> to use PraYas. By using the Platform, you represent that you meet this requirement.</p>
+    </div>
+
+    <div class="legal-section" id="use-policy">
+        <h2><i class="fas fa-check-circle"></i> 3. Acceptable Use</h2>
+        <p>You agree <strong>not</strong> to use PraYas to:</p>
+        <ul>
+            <li>Attempt to hack, reverse-engineer, or disrupt the Platform or its services.</li>
+            <li>Upload malicious files, viruses, or any harmful code.</li>
+            <li>Use the AI to generate harmful, offensive, or discriminatory content.</li>
+            <li>Create multiple accounts to circumvent restrictions or free-tier limits.</li>
+            <li>Scrape, copy, or systematically extract data from the Platform without permission.</li>
+            <li>Impersonate another person or entity.</li>
+        </ul>
+        <p>Violation of these rules may result in immediate account termination without notice.</p>
+    </div>
+
+    <div class="legal-section" id="ip">
+        <h2><i class="fas fa-copyright"></i> 4. Intellectual Property</h2>
+        <p>The PraYas platform, including its design, code, AI models, and branding, is the intellectual property of its developer (Yash Lawankar).</p>
+        <p><strong>Your content is yours.</strong> Interview transcripts, answers, and any data you create remain your property. By using PraYas, you grant us a limited license to process and store this data solely to provide you with the service.</p>
+        <p>Open-source components used in PraYas are subject to their respective licenses.</p>
+    </div>
+
+    <div class="legal-section" id="disclaimer">
+        <h2><i class="fas fa-exclamation-triangle"></i> 5. Disclaimers</h2>
+        <p>PraYas is provided <strong>"as is"</strong> without warranties of any kind. We do not guarantee:</p>
+        <ul>
+            <li>That the Platform will be error-free or uninterrupted at all times.</li>
+            <li>That AI feedback will be 100% accurate or match real interview outcomes.</li>
+            <li>Job placement or interview success as a direct result of using PraYas.</li>
+        </ul>
+        <p>PraYas is a <strong>practice tool</strong> designed to help you improve. Real interview outcomes depend on many factors beyond our control.</p>
+    </div>
+
+    <div class="legal-section" id="termination">
+        <h2><i class="fas fa-ban"></i> 6. Termination</h2>
+        <p>We reserve the right to suspend or terminate your account, without prior notice or liability, for any reason including if you violate these Terms.</p>
+        <p>You may also delete your account at any time by contacting us via the <a href="{{ url_for('contact') }}" style="color:#22d3ee;">Contact page</a>. Upon deletion, your personal data will be removed within 30 days.</p>
+    </div>
+
+    <div class="legal-section" id="changes">
+        <h2><i class="fas fa-pen"></i> 7. Changes to Terms</h2>
+        <p>We may update these Terms from time to time. When we do, we will update the "Last updated" date at the top of this page.</p>
+        <p>Continued use of the Platform after changes constitutes your acceptance of the new Terms. We encourage you to review this page periodically.</p>
+        <p>Questions? Contact us via the <a href="{{ url_for('contact') }}" style="color:#22d3ee;">Contact page</a>.</p>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,223 @@
+{% extends "index.html" %}
+
+{% block title %}Quiz Results - PraYas{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+    body {
+        background-color: var(--darker-bg);
+    }
+
+    .quiz-results-container {
+        padding: 120px 0 80px 0;
+        color: var(--text-light);
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .results-header {
+        text-align: center;
+        margin-bottom: var(--spacing-10);
+    }
+
+    .results-header h1 {
+        font-size: var(--font-size-5xl);
+        color: #fff;
+        font-weight: 800;
+    }
+
+    .results-header p {
+        font-size: var(--font-size-lg);
+        color: var(--primary-light);
+        margin-top: var(--spacing-2);
+    }
+
+    .results-card {
+        background: #1e293b;
+        border-radius: var(--radius-xl);
+        padding: var(--spacing-10);
+        border: 1px solid #334155;
+        box-shadow: var(--shadow-lg);
+    }
+
+    .score-display {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: var(--spacing-8);
+    }
+
+    .score-circle {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        margin-bottom: var(--spacing-6);
+    }
+
+    .score-svg {
+        transform: rotate(-90deg);
+    }
+
+    .score-circle-bg {
+        fill: none;
+        stroke: #334155;
+        stroke-width: 16;
+    }
+
+    .score-circle-fg {
+        fill: none;
+        stroke: url(#scoreGradient);
+        stroke-width: 16;
+        stroke-linecap: round;
+        stroke-dasharray: 565.48;
+        /* 2 * PI * 90 */
+        stroke-dashoffset: 565.48;
+        animation: animate-score 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    @keyframes animate-score {
+        to {
+            stroke-dashoffset: calc(565.48 - (565.48 * var(--score)) / 100);
+        }
+    }
+
+    .score-text {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #fff;
+        font-size: var(--font-size-5xl);
+        font-weight: 800;
+    }
+
+    .results-summary-text {
+        font-size: var(--font-size-xl);
+        text-align: center;
+        color: #cbd5e1;
+    }
+
+    .ai-feedback {
+        background: #161e2d;
+        border-left: 4px solid var(--primary-color);
+        padding: var(--spacing-6);
+        margin: var(--spacing-8) 0;
+        border-radius: var(--radius-md);
+    }
+
+    .question-breakdown {
+        margin-top: var(--spacing-12);
+    }
+
+    .question-item {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: var(--radius-lg);
+        padding: var(--spacing-6);
+        margin-bottom: var(--spacing-4);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .question-item:hover {
+        transform: translateY(-4px);
+        border-color: var(--primary-color);
+    }
+
+    .question-text {
+        font-weight: 600;
+        color: #f1f5f9;
+        font-size: 1.1rem;
+        margin-bottom: var(--spacing-4);
+    }
+
+    .answer-block p {
+        margin: 0;
+        padding: var(--spacing-3) var(--spacing-4);
+        border-radius: var(--radius-md);
+        margin-top: var(--spacing-2);
+        font-weight: 500;
+    }
+
+    .user-answer.correct {
+        color: #4ade80;
+        background-color: rgba(74, 222, 128, 0.1);
+        border-left: 3px solid #4ade80;
+    }
+
+    .user-answer.incorrect {
+        color: #f87171;
+        background-color: rgba(248, 113, 113, 0.1);
+        border-left: 3px solid #f87171;
+    }
+
+    .correct-answer-reveal {
+        color: #67e8f9;
+        background-color: rgba(103, 232, 249, 0.1);
+        border-left: 3px solid #67e8f9;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-results-container">
+    <div class="results-header">
+        <h1>Quiz Results</h1>
+        <p>Here's your performance breakdown for the <strong>{{ results.topic }}</strong> quiz.</p>
+    </div>
+
+    <div class="results-card">
+        <div class="score-display">
+            <div class="score-circle">
+                <svg class="score-svg" width="200" height="200" viewBox="0 0 200 200">
+                    <defs>
+                        <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="var(--neon-purple)" />
+                            <stop offset="100%" stop-color="var(--neon-blue)" />
+                        </linearGradient>
+                    </defs>
+                    <circle class="score-circle-bg" cx="100" cy="100" r="90"></circle>
+                    <circle class="score-circle-fg" cx="100" cy="100" r="90"
+                        style="--score: {{ results.score|float }};"></circle>
+                </svg>
+                <div class="score-text">{{ results.score|round|int }}%</div>
+            </div>
+            <p class="results-summary-text">
+                You answered <strong>{{ results.correct_count }}</strong> of <strong>{{ results.total_questions
+                    }}</strong> questions correctly.
+            </p>
+        </div>
+
+        <div class="ai-feedback">
+            <h4><i class="fas fa-robot me-2"></i> AI-Powered Feedback</h4>
+            <p class="mb-0">{{ results.feedback }}</p>
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="{{ url_for('quiz') }}" class="btn btn-primary">Try Another Quiz</a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <div class="question-breakdown">
+        <h2 class="text-center mb-5 text-white">Detailed Breakdown</h2>
+        {% for item in results.results %}
+        <div class="question-item">
+            <p class="question-text">{{ loop.index }}. {{ item.question }}</p>
+            <hr style="border-color: #334155;">
+            <div class="answer-block">
+                {% if item.is_correct %}
+                <p class="user-answer correct"><i class="fas fa-check-circle me-2"></i><strong>Your Answer:</strong> {{
+                    item.user_answer }}</p>
+                {% else %}
+                <p class="user-answer incorrect"><i class="fas fa-times-circle me-2"></i><strong>Your Answer:</strong>
+                    {{ item.user_answer }}</p>
+                <p class="correct-answer-reveal"><i class="fas fa-check-double me-2"></i><strong>Correct
+                        Answer:</strong> {{ item.correct_answer }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

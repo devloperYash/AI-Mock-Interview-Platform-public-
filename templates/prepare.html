@@ -1,0 +1,200 @@
+{% extends 'index.html' %}
+
+{% block title %}Prepare for Your Interview{% endblock %}
+
+{% block content %}
+<!-- Full Height Container -->
+<div class="container"
+    style="max-height: calc(100vh - 0px); padding-top: 100px; display: flex; flex-direction: column; height: 100vh;">
+
+    <!-- Main Glass Housing -->
+    <div class="glass-card" style="flex: 1; display: flex; padding: 0; overflow: hidden; margin-bottom: 40px;">
+
+        <!-- SIDEBAR: HISTORY -->
+        <div
+            style="width: 300px; background: rgba(15, 23, 42, 0.5); border-right: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; backdrop-filter: blur(20px);">
+
+            <div
+                style="padding: 20px 22px; border-bottom: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; gap: 10px;">
+                <div
+                    style="width: 32px; height: 32px; border-radius: 8px; background: rgba(139,92,246,0.10); display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 0.85rem;">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3 style="margin: 0; font-size: 1rem; color: var(--text-main); font-weight: 600;">Chat History</h3>
+            </div>
+
+            <div class="history-list" id="history-list" style="flex: 1; overflow-y: auto; padding: 14px;">
+                <!-- Chat history items -->
+                <div class="history-item"
+                    style="padding: 18px 14px; border-radius: 10px; color: var(--text-muted); font-size: 0.85rem; text-align: center; margin-top: 30px; border: 1px dashed rgba(255,255,255,0.07);">
+                    No recent chats found.
+                </div>
+            </div>
+
+            <div
+                style="padding: 16px 18px; border-top: 1px solid rgba(255,255,255,0.07); background: rgba(15, 23, 42, 0.3);">
+                <button id="new-chat-btn" class="btn btn-secondary" style="width: 100%; font-size: 0.88rem;">
+                    <i class="fas fa-plus"></i> New Chat
+                </button>
+            </div>
+        </div>
+
+        <!-- MAIN CHAT AREA -->
+        <div
+            style="flex: 1; display: flex; flex-direction: column; background: rgba(30, 41, 59, 0.2); position: relative;">
+
+            <!-- Chat Header -->
+            <div
+                style="padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,0.07); display: flex; justify-content: space-between; align-items: center; background: rgba(15, 23, 42, 0.35);">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <div id="ai-coach-avatar"
+                        style="width: 40px; height: 40px; background: rgba(139, 92, 246, 0.12); border: 1px solid rgba(139, 92, 246, 0.25); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1.1rem; transition: all 0.3s ease;">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div>
+                        <h2 style="margin: 0; font-size: 1.1rem; font-weight: 600; color: var(--text-main);">AI
+                            Interview Coach</h2>
+                        <div
+                            style="display: flex; align-items: center; gap: 6px; font-size: 0.82rem; color: var(--text-secondary);">
+                            <span
+                                style="width: 6px; height: 6px; background: var(--success); border-radius: 50%; box-shadow: 0 0 5px var(--success);"></span>
+                            Online • Ready to help
+                        </div>
+                    </div>
+                </div>
+                <button id="start-interview-btn" class="btn btn-primary" style="font-size: 0.88rem;"
+                    onclick="window.location.href='{{ url_for('setup') }}'">
+                    Start Mock Interview
+                </button>
+            </div>
+
+            <!-- Chat Body -->
+            <div class="chat-body" id="chat-body"
+                style="flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; scroll-behavior: smooth;">
+
+                <!-- Welcome Message -->
+                <div style="display: flex; gap: 12px; max-width: 80%; align-self: flex-start;">
+                    <div
+                        style="width: 32px; height: 32px; background: rgba(139, 92, 246, 0.08); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); flex-shrink: 0; border: 1px solid rgba(139, 92, 246, 0.2); font-size: 0.8rem;">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div
+                        style="background: rgba(30, 41, 59, 0.6); padding: 16px 20px; border-radius: 16px; border-bottom-left-radius: 4px; border: 1px solid rgba(255,255,255,0.06); color: var(--text-main); line-height: 1.6; font-size: 0.95rem;">
+                        Hello! I'm your AI Interview Coach. I can help you practice answers, review concepts, or
+                        simulate specific scenarios. How can I help you prepare today?
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Chat Input -->
+            <div
+                style="padding: 18px 24px; background: rgba(15, 23, 42, 0.45); border-top: 1px solid rgba(255,255,255,0.07);">
+                <div id="voice-visualizer" class="hidden"></div>
+                <div style="display: flex; gap: 12px; align-items: flex-end;">
+                    <textarea id="chat-input" placeholder="Ask a question or type a topic..." rows="1"
+                        style="flex: 1; resize: none; min-height: 50px; padding: 14px 18px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.04); color: white; font-size: 0.95rem; font-family: inherit; transition: border-color 0.25s ease, box-shadow 0.25s ease;"
+                        onfocus="this.style.borderColor='rgba(139,92,246,0.35)'; this.style.boxShadow='0 0 0 3px rgba(139,92,246,0.08)';"
+                        onblur="this.style.borderColor='rgba(255,255,255,0.08)'; this.style.boxShadow='none';"></textarea>
+
+                    <button id="voice-input-btn" class="btn btn-secondary"
+                        style="width: 50px; height: 50px; border-radius: 14px; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+
+                    <button id="chat-send-btn" class="btn btn-primary"
+                        style="width: 50px; height: 50px; border-radius: 14px; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    @media (max-width: 900px) {
+        .glass-card {
+            flex-direction: column;
+            height: auto;
+            margin-bottom: 20px;
+        }
+
+        .history-list {
+            display: none;
+        }
+
+        /* Hide sidebar on mobile */
+        .glass-card>div:first-child {
+            display: none;
+        }
+
+        .container {
+            padding: 80px 15px 15px;
+            height: 100vh;
+        }
+    }
+
+    /* Voice Visualizer and Animations */
+    #voice-visualizer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        height: 60px;
+        margin-bottom: 15px;
+    }
+
+    #voice-visualizer.hidden {
+        display: none !important;
+    }
+
+    .visualizer-bar {
+        width: 6px;
+        background: linear-gradient(180deg, var(--primary), var(--secondary));
+        border-radius: 3px;
+        transition: height 0.05s ease;
+        box-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    .mic-active-glow {
+        animation: pulse-glow 1.5s infinite alternate;
+        color: white !important;
+        background: var(--danger) !important;
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.5) !important;
+    }
+
+    @keyframes pulse-glow {
+        from {
+            transform: scale(1);
+        }
+
+        to {
+            transform: scale(1.05);
+        }
+    }
+
+    .speaking-pulse {
+        animation: ai-speak-glow 1.5s infinite alternate;
+    }
+
+    @keyframes ai-speak-glow {
+        from {
+            box-shadow: 0 0 10px var(--primary-glow);
+            border-color: var(--primary);
+        }
+
+        to {
+            box-shadow: 0 0 30px var(--primary), 0 0 20px var(--secondary-glow);
+            border-color: var(--secondary);
+            transform: scale(1.05);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="{{ url_for('static', filename='js/prepare.js') }}"></script>
+{% endblock %}

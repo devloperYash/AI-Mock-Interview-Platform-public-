@@ -1,0 +1,131 @@
+{% extends "index.html" %}
+
+{% block title %}Verify OTP - AI Interview Platform{% endblock %}
+
+{% block head %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-split">
+    <!-- Left Side: Visuals -->
+    <div class="auth-visual-side">
+        <!-- Floating particles and shapes -->
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+
+        <div class="visual-content">
+            <div class="auth-logo">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h1 class="visual-title">Security Check</h1>
+            <p class="visual-text">
+                Protecting your account is our priority.
+                <br>Please verify your identity.
+            </p>
+        </div>
+    </div>
+
+    <!-- Right Side: Form -->
+    <div class="auth-form-side">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h2 class="auth-title">Verify Your Account</h2>
+                    <p class="auth-subtitle">
+                        An OTP has been sent to <strong>{{ email }}</strong>. Please enter it below.
+                    </p>
+                    <a href="{{ url_for('index') }}" class="back-home">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </a>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    <i
+                        class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="{{ url_for('verify_otp') }}" id="otp-form">
+                    <div class="form-group">
+                        <label for="otp">
+                            <i class="fas fa-key"></i> OTP Code
+                        </label>
+                        <input type="text" id="otp" name="otp" required placeholder="Enter 6-digit OTP" maxlength="6"
+                            pattern="\d{6}">
+                        <i class="fas fa-lock input-icon"></i>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="verify-btn">
+                        <i class="fas fa-check-circle"></i> <span class="btn-text">Verify OTP</span>
+                        <div class="loading-spinner"></div>
+                    </button>
+                </form>
+
+                <div class="divider">
+                    <span>Didn't receive the OTP?</span>
+                </div>
+
+                <form method="POST" action="{{ url_for('resend_otp') }}" class="text-center" id="resend-form">
+                    <button type="submit" class="btn-google" id="resend-btn">
+                        <i class="fas fa-redo"></i> Resend OTP
+                        <div class="loading-spinner"></div>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const otpForm = document.getElementById('otp-form');
+        const verifyBtn = document.getElementById('verify-btn');
+        const verifyBtnText = verifyBtn ? verifyBtn.querySelector('.btn-text') : null;
+
+        const resendForm = document.getElementById('resend-form');
+        const resendBtn = document.getElementById('resend-btn');
+
+        if (otpForm && verifyBtn) {
+            otpForm.addEventListener('submit', function () {
+                if (verifyBtnText) verifyBtnText.textContent = 'Verifying...';
+                verifyBtn.classList.add('btn-loading');
+                verifyBtn.disabled = true;
+
+                // Safety timeout
+                setTimeout(() => {
+                    if (verifyBtnText) verifyBtnText.textContent = 'Verify OTP';
+                    verifyBtn.classList.remove('btn-loading');
+                    verifyBtn.disabled = false;
+                }, 5000);
+            });
+        }
+
+        if (resendForm && resendBtn) {
+            resendForm.addEventListener('submit', function () {
+                const originalText = resendBtn.innerHTML;
+                resendBtn.innerHTML = '<div class="loading-spinner" style="display:inline-block; border-color: #667eea; border-top-color: transparent;"></div> Sending...';
+                resendBtn.disabled = true;
+
+                setTimeout(() => {
+                    resendBtn.innerHTML = originalText;
+                    resendBtn.disabled = false;
+                }, 5000);
+            });
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends "index.html" %}
+{% block title %}Contact Us - PraYas{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+    .contact-page { max-width: 1000px; margin: 0 auto; padding: 60px 24px 80px; }
+    .contact-hero { text-align: center; margin-bottom: 56px; }
+    .contact-badge {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 6px 18px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 1px;
+        background: rgba(6,182,212,0.1); border: 1px solid rgba(6,182,212,0.3); color: #22d3ee;
+        margin-bottom: 22px;
+    }
+    .contact-hero h1 { font-size: 2.8rem; font-weight: 800; color: #fff; margin-bottom: 14px; }
+    .contact-hero h1 span { background: linear-gradient(135deg,#22d3ee,#06b6d4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .contact-hero p { font-size: 1.05rem; color: rgba(255,255,255,0.55); max-width: 500px; margin: 0 auto; line-height: 1.7; }
+
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 32px; margin-bottom: 48px; }
+
+    /* Info cards */
+    .contact-info { display: flex; flex-direction: column; gap: 16px; }
+    .contact-info-card {
+        background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 18px; padding: 26px 22px; display: flex; align-items: flex-start; gap: 16px;
+        transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .contact-info-card:hover { transform: translateX(4px); border-color: rgba(6,182,212,0.3); }
+    .contact-info-icon {
+        width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    }
+    .contact-info-card h4 { font-size: 0.88rem; font-weight: 700; color: #fff; margin-bottom: 5px; }
+    .contact-info-card p { font-size: 0.84rem; color: rgba(255,255,255,0.55); line-height: 1.5; }
+    .contact-info-card a { color: #22d3ee; font-weight: 600; font-size: 0.88rem; text-decoration: none; }
+    .contact-info-card a:hover { text-decoration: underline; }
+
+    /* Form */
+    .contact-form-card {
+        background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 22px; padding: 38px 32px;
+    }
+    .contact-form-card h3 { font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 24px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: rgba(255,255,255,0.7); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-group input, .form-group select, .form-group textarea {
+        width: 100%; padding: 13px 16px; border-radius: 12px;
+        background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+        color: #fff; font-size: 0.95rem; font-family: inherit;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease; box-sizing: border-box;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+        outline: none; border-color: rgba(6,182,212,0.45); box-shadow: 0 0 0 3px rgba(6,182,212,0.1);
+    }
+    .form-group textarea { resize: vertical; min-height: 130px; }
+    .form-group select option { background: #1e293b; }
+    .form-group input::placeholder, .form-group textarea::placeholder { color: rgba(255,255,255,0.3); }
+    .contact-submit { width: 100%; padding: 15px; background: linear-gradient(135deg,#06b6d4,#0891b2); color: #fff; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.25s ease; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .contact-submit:hover { filter: brightness(1.12); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(6,182,212,0.35); }
+
+    /* Success msg */
+    .success-msg { display: none; text-align: center; padding: 40px; }
+    .success-msg i { font-size: 3rem; color: #34d399; margin-bottom: 16px; display: block; }
+    .success-msg h3 { font-size: 1.4rem; font-weight: 700; color: #fff; margin-bottom: 10px; }
+    .success-msg p { color: rgba(255,255,255,0.55); }
+
+    @media (max-width: 768px) {
+        .contact-grid { grid-template-columns: 1fr; }
+        .form-row { grid-template-columns: 1fr; }
+        .contact-hero h1 { font-size: 2rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="contact-page">
+
+    <div class="contact-hero">
+        <div class="contact-badge"><i class="fas fa-paper-plane"></i> Get in Touch</div>
+        <h1>We'd love to <span>hear from you</span></h1>
+        <p>Have a question, feedback, or just want to say hi? Fill out the form below and we'll get back to you within 24 hours.</p>
+    </div>
+
+    <div class="contact-grid">
+
+        <!-- INFO CARDS -->
+        <div class="contact-info">
+            <div class="contact-info-card">
+                <div class="contact-info-icon" style="background: rgba(139,92,246,0.12); color: #a78bfa;">
+                    <i class="fab fa-github"></i>
+                </div>
+                <div>
+                    <h4>GitHub</h4>
+                    <p>Check our source code and open issues.</p>
+                    <a href="https://github.com/devloperYash" target="_blank">github.com/devloperYash</a>
+                </div>
+            </div>
+            <div class="contact-info-card">
+                <div class="contact-info-icon" style="background: rgba(6,182,212,0.12); color: #22d3ee;">
+                    <i class="fab fa-linkedin"></i>
+                </div>
+                <div>
+                    <h4>LinkedIn</h4>
+                    <p>Connect with the developer directly.</p>
+                    <a href="https://www.linkedin.com/in/yash-lawankar-17a752259/" target="_blank">Yash Lawankar</a>
+                </div>
+            </div>
+            <div class="contact-info-card">
+                <div class="contact-info-icon" style="background: rgba(245,158,11,0.12); color: #fbbf24;">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div>
+                    <h4>Response Time</h4>
+                    <p>We typically respond within <strong style="color:#fcd34d;">24 hours</strong> on weekdays.</p>
+                </div>
+            </div>
+            <div class="contact-info-card">
+                <div class="contact-info-icon" style="background: rgba(16,185,129,0.12); color: #34d399;">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div>
+                    <h4>AI Coach</h4>
+                    <p>For instant answers, try our <a href="{{ url_for('prepare') }}">AI Interview Coach</a> — available 24/7.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORM -->
+        <div class="contact-form-card">
+            <h3><i class="fas fa-envelope" style="color:#22d3ee; margin-right:10px;"></i>Send us a Message</h3>
+            <div id="contact-form-wrap">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" id="c-fname" placeholder="Yash" />
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" id="c-lname" placeholder="Lawankar" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="c-email" placeholder="you@example.com" />
+                </div>
+                <div class="form-group">
+                    <label>Topic</label>
+                    <select id="c-topic">
+                        <option value="">Select a topic...</option>
+                        <option value="bug">Bug Report</option>
+                        <option value="feature">Feature Request</option>
+                        <option value="billing">Billing / Pricing</option>
+                        <option value="general">General Question</option>
+                        <option value="feedback">Feedback</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea id="c-message" placeholder="Tell us how we can help..."></textarea>
+                </div>
+                <button class="contact-submit" onclick="submitContactForm()">
+                    <i class="fas fa-paper-plane"></i> Send Message
+                </button>
+            </div>
+            <div class="success-msg" id="contact-success">
+                <i class="fas fa-check-circle"></i>
+                <h3>Message Sent!</h3>
+                <p>Thank you for reaching out. We'll get back to you within 24 hours.</p>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function submitContactForm() {
+    const fname = document.getElementById('c-fname').value.trim();
+    const email = document.getElementById('c-email').value.trim();
+    const message = document.getElementById('c-message').value.trim();
+    if (!fname || !email || !message) {
+        alert('Please fill in your name, email, and message.');
+        return;
+    }
+    document.getElementById('contact-form-wrap').style.display = 'none';
+    document.getElementById('contact-success').style.display = 'block';
+}
+</script>
+{% endblock %}

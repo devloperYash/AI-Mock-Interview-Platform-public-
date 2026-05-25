@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}PraYas - Ace Your Next Interview with AI!{% endblock %}</title>
+
+    <meta name="description"
+        content="Practice real-time interviews with AI, get instant feedback, and improve your confidence. AI-powered mock interviews and 24/7 coaching.">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing_style.css') }}?v=2.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2.0">
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+    <div id="loader">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Premium Background Layers -->
+    <div class="vignette-overlay"></div>
+    <div class="particles-canvas" id="particlesCanvas"></div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-brain"></i>
+                    <div class="logo-glow"></div>
+                </div>
+                <span class="logo-text">PraYas</span>
+            </a>
+            <div class="nav-menu">
+                <div class="nav-links">
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('dashboard') }}" class="nav-link">
+                        <i class="fas fa-home nav-icon"></i>
+                        <span class="link-text">Home</span>
+                        <div class="link-underline"></div>
+                    </a>
+                    <a href="{{ url_for('setup') }}" class="nav-link">
+                        <i class="fas fa-video nav-icon"></i>
+                        <span class="link-text">Interview</span>
+                        <div class="link-underline"></div>
+                    </a>
+                    <a href="{{ url_for('analytics') }}" class="nav-link">
+                        <i class="fas fa-chart-bar nav-icon"></i>
+                        <span class="link-text">Analytics</span>
+                        <div class="link-underline"></div>
+                    </a>
+                    <a href="{{ url_for('quiz') }}" class="nav-link">
+                        <i class="fas fa-question-circle nav-icon"></i>
+                        <span class="link-text">Quiz</span>
+                        <div class="link-underline"></div>
+                    </a>
+                    <a href="{{ url_for('prepare') }}" class="nav-link">
+                        <i class="fas fa-book-open nav-icon"></i>
+                        <span class="link-text">Prepare</span>
+                        <div class="link-underline"></div>
+                    </a>
+                    {% if current_user.email == 'yashlawankar@gmail.com' %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="nav-link">
+                        <i class="fas fa-user-shield nav-icon"></i>
+                        <span class="link-text">Admin</span>
+                        <div class="link-underline"></div>
+                    </a>
+                    {% endif %}
+                    <a href="#" class="nav-link" id="open-chatbot-nav">
+                        <i class="fas fa-robot nav-icon"></i>
+                        <span class="link-text">PraYas</span>
+                        <div class="link-underline"></div>
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">
+                        <i class="fas fa-play-circle nav-icon"></i>
+                        <span class="link-text">Practice</span>
+                        <div class="link-underline"></div>
+                    </a>
+                    <a href="/#how-it-works" class="nav-link">
+                        <i class="fas fa-cogs nav-icon"></i>
+                        <span class="link-text">How It Works</span>
+                        <div class="link-underline"></div>
+                    </a>
+                    <a href="/#testimonials" class="nav-link">
+                        <i class="fas fa-users nav-icon"></i>
+                        <span class="link-text">Reviews</span>
+                        <div class="link-underline"></div>
+                    </a>
+                    <a href="/#faq" class="nav-link">
+                        <i class="fas fa-question-circle nav-icon"></i>
+                        <span class="link-text">FAQ</span>
+                        <div class="link-underline"></div>
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="nav-actions">
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('logout') }}" class="nav-btn btn-secondary">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-btn btn-secondary">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Login</span>
+                    </a>
+                    <a href="{{ url_for('register') }}" class="nav-btn btn-primary">
+                        <i class="fas fa-rocket"></i>
+                        <span>Get Started</span>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="mobile-menu-toggle" id="mobileMenuToggle">
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+            </div>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <div class="mobile-nav-links">
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}" class="mobile-nav-link"><i
+                        class="fas fa-home"></i><span>Home</span></a>
+                <a href="{{ url_for('setup') }}" class="mobile-nav-link"><i
+                        class="fas fa-video"></i><span>Interview</span></a>
+                <a href="{{ url_for('analytics') }}" class="mobile-nav-link"><i
+                        class="fas fa-chart-bar"></i><span>Analytics</span></a>
+                <a href="{{ url_for('quiz') }}" class="mobile-nav-link"><i
+                        class="fas fa-question-circle"></i><span>Quiz</span></a>
+                {% if current_user.email == 'yashlawankar@gmail.com' %}
+                <a href="{{ url_for('admin_dashboard') }}" class="mobile-nav-link"><i
+                        class="fas fa-user-shield"></i><span>Admin</span></a>
+                {% endif %}
+                <a href="#" class="mobile-nav-link" id="open-chatbot-mobile"><i
+                        class="fas fa-robot"></i><span>PraYas</span></a>
+                {% else %}
+                <a href="#features" class="mobile-nav-link"><i class="fas fa-star"></i><span>Features</span></a>
+                <a href="#question-cards" class="mobile-nav-link"><i
+                        class="fas fa-play-circle"></i><span>Practice</span></a>
+                <a href="#how-it-works" class="mobile-nav-link"><i class="fas fa-cogs"></i><span>How It Works</span></a>
+                <a href="#testimonials" class="mobile-nav-link"><i class="fas fa-users"></i><span>Reviews</span></a>
+                <a href="#faq" class="mobile-nav-link"><i class="fas fa-question-circle"></i><span>FAQ</span></a>
+                {% endif %}
+            </div>
+            <div class="mobile-nav-actions">
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('logout') }}" class="mobile-nav-btn btn-secondary"><i
+                        class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="mobile-nav-btn btn-secondary"><i
+                        class="fas fa-sign-in-alt"></i><span>Login</span></a>
+                <a href="{{ url_for('register') }}" class="mobile-nav-btn btn-primary"><i
+                        class="fas fa-rocket"></i><span>Get Started</span></a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- FLOATING PRAYAS CHAT WIDGET REMOVED -->
+
+    <footer class="footer">
+        <!-- Footer content remains same -->
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <i class="fas fa-brain"></i>
+                        <span>PraYas</span>
+                    </div>
+                    <p>Empowering professionals worldwide with AI-powered interview preparation.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#">Pricing</a></li>
+                        <li><a href="#">Demo</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#faq">FAQ</a></li>
+                        <li><a href="#">Status</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="#">About</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Privacy</a></li>
+                        <li><a href="#">Terms</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 PraYas. All rights reserved.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script>
+        window.addEventListener("load", function () {
+            const loader = document.getElementById("loader");
+            if (loader) loader.style.display = "none";
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Prayas Chat Widget Logic
+            const chatWidget = document.getElementById('prayas-chat-widget');
+            const closeBtn = document.getElementById('close-prayas-chat');
+            const navTrigger = document.getElementById('open-chatbot-nav');
+            const mobileTrigger = document.getElementById('open-chatbot-mobile');
+
+            // Chat Elements
+            const chatBody = document.getElementById('prayas-chat-body');
+            const chatInput = document.getElementById('prayas-chat-input');
+            const sendBtn = document.getElementById('prayas-send-btn');
+
+            function toggleChatWidget(show) {
+                if (!chatWidget) return;
+                if (show) {
+                    chatWidget.classList.add('active');
+                    if (chatInput) setTimeout(() => chatInput.focus(), 100);
+                } else {
+                    chatWidget.classList.remove('active');
+                }
+            }
+
+            if (navTrigger) navTrigger.addEventListener('click', (e) => { e.preventDefault(); toggleChatWidget(true); });
+            if (mobileTrigger) mobileTrigger.addEventListener('click', (e) => { e.preventDefault(); toggleChatWidget(true); });
+            if (closeBtn) closeBtn.addEventListener('click', () => toggleChatWidget(false));
+
+            // FAB button
+            const fabBtn = document.getElementById('prayas-fab-btn');
+            if (fabBtn) fabBtn.addEventListener('click', () => toggleChatWidget(true));
+
+            // Close on escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && chatWidget && chatWidget.classList.contains('active')) {
+                    toggleChatWidget(false);
+                }
+            });
+
+            // Chat Logic (Reused)
+            async function sendMessage() {
+                const message = chatInput.value.trim();
+                if (!message) return;
+
+                // Add user message
+                const userDiv = document.createElement('div');
+                userDiv.className = 'message-bubble msg-user';
+                userDiv.textContent = message;
+                chatBody.appendChild(userDiv);
+
+                chatInput.value = '';
+                chatBody.scrollTop = chatBody.scrollHeight;
+
+                // Simulate loading or API call
+                try {
+                    // Collect history (simplified)
+                    const history = [];
+
+                    const response = await fetch('/api/chatbot', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message: message, history: history })
+                    });
+
+                    const data = await response.json();
+
+                    // Add AI Response
+                    const aiDiv = document.createElement('div');
+                    aiDiv.className = 'message-bubble msg-ai';
+
+                    // Simple formatting for now
+                    aiDiv.innerHTML = `<strong>PraYas Assistant</strong><div style="margin-top:5px;">${data.response}</div>`;
+                    chatBody.appendChild(aiDiv);
+                    chatBody.scrollTop = chatBody.scrollHeight;
+
+                } catch (error) {
+                    console.error('Chat error:', error);
+                }
+            }
+
+            if (sendBtn) sendBtn.addEventListener('click', sendMessage);
+            if (chatInput) chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendMessage();
+            });
+
+            // Mobile menu toggle
+            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileMenuToggle) {
+                mobileMenuToggle.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('active');
+                });
+            }
+        });
+    </script>
+
+    <!-- Floating Particles Generator -->
+    <script>
+        (function () {
+            const canvas = document.getElementById('particlesCanvas');
+            if (!canvas) return;
+            const count = 16;
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = (Math.random() * 100) + '%';
+                p.style.animationDuration = (22 + Math.random() * 20) + 's';
+                p.style.animationDelay = (Math.random() * 18) + 's';
+                canvas.appendChild(p);
+            }
+        })();
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

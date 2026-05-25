@@ -1,0 +1,1140 @@
+{% extends "index.html" %}
+
+{% block title %}Prepare & Learn - PraYas{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+    /* =============================================
+       PREP MATERIALS — Premium Resource Library
+       Glassmorphism cards · Filter tabs · Tags
+       ============================================= */
+
+    .prep-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 40px 24px 60px;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* --- PAGE HEADER --- */
+    .prep-header {
+        text-align: center;
+        margin-bottom: 48px;
+        position: relative;
+        animation: fadeSlideDown 0.6s ease both;
+    }
+
+    .prep-header::before {
+        content: '';
+        position: absolute;
+        top: -40px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 400px;
+        height: 250px;
+        background: radial-gradient(ellipse, rgba(110, 70, 210, 0.08), rgba(40, 80, 170, 0.04), transparent 70%);
+        filter: blur(50px);
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .prep-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-radius: 10px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        background: rgba(139, 92, 246, 0.08);
+        border: 1px solid rgba(139, 92, 246, 0.18);
+        color: #a78bfa;
+        margin-bottom: 20px;
+    }
+
+    .prep-badge i {
+        font-size: 0.65rem;
+    }
+
+    .prep-header h1 {
+        font-size: 2.8rem;
+        font-weight: 700;
+        line-height: 1.15;
+        margin-bottom: 16px;
+        color: #fff;
+    }
+
+    .prep-header h1 .gradient-word {
+        background: linear-gradient(135deg, #a78bfa, #7c3aed, #c084fc);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .prep-header .subtitle {
+        font-size: 1.05rem;
+        color: rgba(255, 255, 255, 0.6);
+        max-width: 580px;
+        margin: 0 auto 28px;
+        line-height: 1.65;
+    }
+
+    /* --- SEARCH BAR --- */
+    .prep-search-wrap {
+        max-width: 480px;
+        margin: 0 auto 8px;
+        position: relative;
+    }
+
+    .prep-search-wrap i {
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        pointer-events: none;
+    }
+
+    .prep-search-wrap input {
+        width: 100%;
+        padding: 14px 18px 14px 46px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        color: var(--text-main);
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .prep-search-wrap input:focus {
+        outline: none;
+        border-color: rgba(139, 92, 246, 0.35);
+        background: rgba(255, 255, 255, 0.06);
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.08);
+    }
+
+    /* --- CATEGORY TABS --- */
+    .prep-tabs {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 40px;
+        animation: fadeSlideDown 0.6s ease 0.15s both;
+    }
+
+    .prep-tab {
+        padding: 9px 20px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        cursor: pointer;
+        transition: all 0.25s ease;
+        user-select: none;
+    }
+
+    .prep-tab:hover {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.12);
+        color: var(--text-main);
+    }
+
+    .prep-tab.active {
+        background: rgba(139, 92, 246, 0.12);
+        border-color: rgba(139, 92, 246, 0.35);
+        color: #c4b5fd;
+        box-shadow: 0 0 12px rgba(139, 92, 246, 0.08);
+    }
+
+    /* --- SECTION GROUP --- */
+    .prep-section {
+        margin-bottom: 44px;
+        animation: fadeSlideUp 0.5s ease both;
+    }
+
+    .prep-section.hidden {
+        display: none;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .section-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .section-header h2 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+    }
+
+    .section-header .section-count {
+        margin-left: auto;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* --- RESOURCE CARDS GRID --- */
+    .resource-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 20px;
+    }
+
+    .resource-card {
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 18px;
+        padding: 24px;
+        transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        cursor: default;
+    }
+
+    .resource-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.04), transparent 60%);
+        opacity: 0;
+        transition: opacity 0.3s;
+        border-radius: 18px;
+    }
+
+    .resource-card:hover {
+        transform: translateY(-4px) scale(1.01);
+        border-color: rgba(255, 255, 255, 0.16);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2), 0 0 20px rgba(139, 92, 246, 0.05);
+    }
+
+    .resource-card:hover::before {
+        opacity: 1;
+    }
+
+    .resource-top {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        margin-bottom: 14px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .resource-emoji {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        flex-shrink: 0;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        transition: transform 0.25s ease;
+    }
+
+    .resource-card:hover .resource-emoji {
+        transform: scale(1.08);
+    }
+
+    .resource-meta {
+        flex: 1;
+    }
+
+    .resource-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-main);
+        margin-bottom: 4px;
+        line-height: 1.3;
+    }
+
+    .resource-desc {
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+        line-height: 1.55;
+        position: relative;
+        z-index: 1;
+        margin-bottom: 16px;
+    }
+
+    /* Tags row */
+    .resource-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .tag {
+        padding: 4px 12px;
+        border-radius: 8px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .tag-beginner {
+        background: rgba(16, 185, 129, 0.10);
+        color: #6ee7b7;
+        border: 1px solid rgba(16, 185, 129, 0.22);
+    }
+
+    .tag-common {
+        background: rgba(59, 130, 246, 0.10);
+        color: #93c5fd;
+        border: 1px solid rgba(59, 130, 246, 0.22);
+    }
+
+    .tag-must-do {
+        background: rgba(245, 158, 11, 0.10);
+        color: #fcd34d;
+        border: 1px solid rgba(245, 158, 11, 0.22);
+    }
+
+    .tag-advanced {
+        background: rgba(239, 68, 68, 0.10);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.22);
+    }
+
+    .tag-essential {
+        background: rgba(139, 92, 246, 0.10);
+        color: #c4b5fd;
+        border: 1px solid rgba(139, 92, 246, 0.22);
+    }
+
+    /* --- FLOATING GLOW DOTS --- */
+    .prep-glow-1,
+    .prep-glow-2,
+    .prep-glow-3 {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .prep-glow-1 {
+        width: 7px;
+        height: 7px;
+        background: rgba(139, 92, 246, 0.45);
+        box-shadow: 0 0 22px rgba(139, 92, 246, 0.3);
+        top: 8%;
+        right: 6%;
+        animation: glowDrift1 9s ease-in-out infinite;
+    }
+
+    .prep-glow-2 {
+        width: 5px;
+        height: 5px;
+        background: rgba(6, 182, 212, 0.4);
+        box-shadow: 0 0 18px rgba(6, 182, 212, 0.25);
+        top: 45%;
+        left: 3%;
+        animation: glowDrift2 11s ease-in-out infinite;
+    }
+
+    .prep-glow-3 {
+        width: 6px;
+        height: 6px;
+        background: rgba(236, 72, 153, 0.35);
+        box-shadow: 0 0 16px rgba(236, 72, 153, 0.2);
+        bottom: 12%;
+        right: 10%;
+        animation: glowDrift3 13s ease-in-out infinite;
+    }
+
+    @keyframes glowDrift1 {
+
+        0%,
+        100% {
+            transform: translate(0, 0);
+            opacity: 0.7;
+        }
+
+        50% {
+            transform: translate(-10px, 14px);
+            opacity: 1;
+        }
+    }
+
+    @keyframes glowDrift2 {
+
+        0%,
+        100% {
+            transform: translate(0, 0);
+            opacity: 0.6;
+        }
+
+        50% {
+            transform: translate(12px, -8px);
+            opacity: 1;
+        }
+    }
+
+    @keyframes glowDrift3 {
+
+        0%,
+        100% {
+            transform: translate(0, 0);
+            opacity: 0.5;
+        }
+
+        50% {
+            transform: translate(-6px, -12px);
+            opacity: 0.9;
+        }
+    }
+
+    /* --- ANIMATIONS --- */
+    @keyframes fadeSlideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-14px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeSlideUp {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Stagger animation for cards */
+    .resource-card {
+        animation: fadeSlideUp 0.45s ease both;
+    }
+
+    .resource-card:nth-child(1) {
+        animation-delay: 0.05s;
+    }
+
+    .resource-card:nth-child(2) {
+        animation-delay: 0.10s;
+    }
+
+    .resource-card:nth-child(3) {
+        animation-delay: 0.15s;
+    }
+
+    .resource-card:nth-child(4) {
+        animation-delay: 0.20s;
+    }
+
+    .resource-card:nth-child(5) {
+        animation-delay: 0.25s;
+    }
+
+    .resource-card:nth-child(6) {
+        animation-delay: 0.30s;
+    }
+
+    /* --- CTA FOOTER --- */
+    .prep-cta {
+        text-align: center;
+        margin-top: 56px;
+        padding: 40px 24px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 20px;
+        animation: fadeSlideUp 0.6s ease 0.4s both;
+    }
+
+    .prep-cta h3 {
+        font-size: 1.3rem;
+        margin-bottom: 8px;
+        color: #fff;
+    }
+
+    .prep-cta p {
+        color: var(--text-secondary);
+        margin-bottom: 20px;
+        font-size: 0.92rem;
+    }
+
+    .prep-cta .btn-primary {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .prep-cta .btn-primary::after {
+        content: '';
+        position: absolute;
+        inset: -2px;
+        border-radius: inherit;
+        background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(124, 58, 237, 0.1));
+        z-index: -1;
+        animation: ctaPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes ctaPulse {
+
+        0%,
+        100% {
+            opacity: 0.3;
+        }
+
+        50% {
+            opacity: 0.7;
+        }
+    }
+
+    /* --- RESPONSIVE --- */
+    @media (max-width: 768px) {
+        .prep-header h1 {
+            font-size: 2rem;
+        }
+
+        .resource-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .prep-tabs {
+            gap: 6px;
+        }
+
+        .prep-tab {
+            padding: 7px 14px;
+            font-size: 0.8rem;
+        }
+
+        .prep-page {
+            padding: 24px 16px 40px;
+        }
+    }
+
+    /* Empty state for search */
+    .no-results {
+        text-align: center;
+        padding: 48px 24px;
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        display: none;
+    }
+
+    .no-results i {
+        font-size: 2rem;
+        margin-bottom: 12px;
+        display: block;
+        opacity: 0.4;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="prep-page">
+    <!-- Floating glow dots -->
+    <div class="prep-glow-1"></div>
+    <div class="prep-glow-2"></div>
+    <div class="prep-glow-3"></div>
+
+    <!-- ===== PAGE HEADER ===== -->
+    <div class="prep-header">
+        <div class="prep-badge">
+            <i class="fas fa-graduation-cap"></i> Prep Library
+        </div>
+        <h1>Prepare & <span class="gradient-word">Learn</span></h1>
+        <p class="subtitle">
+            Premium cheat sheets, system design guides, and interview patterns.<br>
+            Everything you need to ace your next technical interview.
+        </p>
+
+        <!-- Search -->
+        <div class="prep-search-wrap">
+            <i class="fas fa-search"></i>
+            <input type="text" id="prepSearch" placeholder="Search topics, concepts, patterns..." autocomplete="off">
+        </div>
+    </div>
+
+    <!-- ===== CATEGORY TABS ===== -->
+    <div class="prep-tabs" id="prepTabs">
+        <div class="prep-tab active" data-cat="all">All Topics</div>
+        <div class="prep-tab" data-cat="dsa"><i class="fas fa-code" style="margin-right:5px; font-size:0.75rem;"></i>
+            DSA</div>
+        <div class="prep-tab" data-cat="corecs"><i class="fas fa-microchip"
+                style="margin-right:5px; font-size:0.75rem;"></i> Core CS</div>
+        <div class="prep-tab" data-cat="sql"><i class="fas fa-database"
+                style="margin-right:5px; font-size:0.75rem;"></i> SQL</div>
+        <div class="prep-tab" data-cat="interview"><i class="fas fa-comments"
+                style="margin-right:5px; font-size:0.75rem;"></i> Interview</div>
+        <div class="prep-tab" data-cat="mock"><i class="fas fa-play-circle"
+                style="margin-right:5px; font-size:0.75rem;"></i> Mock</div>
+    </div>
+
+    <!-- No results state -->
+    <div class="no-results" id="noResults">
+        <i class="fas fa-search"></i>
+        No resources match your search. Try different keywords.
+    </div>
+
+    <!-- ===== SECTION 1: DSA ===== -->
+    <div class="prep-section" data-section="dsa" id="sec-dsa">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(139,92,246,0.10); color: var(--primary);">
+                <i class="fas fa-code"></i>
+            </div>
+            <h2>Data Structures & Algorithms</h2>
+            <span class="section-count">6 resources</span>
+        </div>
+        <div class="resource-grid">
+
+            <div class="resource-card" data-keywords="array two pointer sliding window">
+                <div class="resource-top">
+                    <div class="resource-emoji">📊</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Arrays & Two Pointers</div>
+                    </div>
+                </div>
+                <div class="resource-desc">Master array traversals, two-pointer patterns, sliding window, and prefix
+                    sums. Covers the top 20 LeetCode array problems.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-beginner">Beginner</span>
+                    <span class="tag tag-must-do">Must-Do</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="linked list stack queue deque">
+                <div class="resource-top">
+                    <div class="resource-emoji">🔗</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Linked Lists, Stacks & Queues</div>
+                    </div>
+                </div>
+                <div class="resource-desc">Reversal patterns, fast & slow pointers, monotonic stacks, and BFS queues.
+                    Includes common interview patterns.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-beginner">Beginner</span>
+                    <span class="tag tag-common">Common</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="tree binary tree bst traversal dfs bfs">
+                <div class="resource-top">
+                    <div class="resource-emoji">🌳</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Trees & Binary Search Trees</div>
+                    </div>
+                </div>
+                <div class="resource-desc">DFS/BFS traversals, BST operations, path sums, LCA, and serialization.
+                    Most-asked tree patterns for FAANG.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-common">Common</span>
+                    <span class="tag tag-must-do">Must-Do</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="graph dijkstra topological sort union find">
+                <div class="resource-top">
+                    <div class="resource-emoji">🗺️</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Graphs & Shortest Paths</div>
+                    </div>
+                </div>
+                <div class="resource-desc">BFS/DFS on graphs, Dijkstra's, topological sort, Union-Find, cycle detection,
+                    and connected components.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-common">Common</span>
+                    <span class="tag tag-advanced">Advanced</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="dynamic programming dp memoization tabulation">
+                <div class="resource-top">
+                    <div class="resource-emoji">🧩</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Dynamic Programming Patterns</div>
+                    </div>
+                </div>
+                <div class="resource-desc">1D/2D DP, knapsack, LIS, LCS, interval DP, bitmask DP, and state machine
+                    patterns with clear templates.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-must-do">Must-Do</span>
+                    <span class="tag tag-advanced">Advanced</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="sorting searching binary search quicksort mergesort heap">
+                <div class="resource-top">
+                    <div class="resource-emoji">🔍</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Sorting, Searching & Heaps</div>
+                    </div>
+                </div>
+                <div class="resource-desc">Binary search templates, merge sort applications, heap/priority queue
+                    patterns, and quickselect for Kth-element problems.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-beginner">Beginner</span>
+                    <span class="tag tag-must-do">Must-Do</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===== SECTION 2: CORE CS ===== -->
+    <div class="prep-section" data-section="corecs" id="sec-corecs">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(6,182,212,0.10); color: var(--secondary);">
+                <i class="fas fa-microchip"></i>
+            </div>
+            <h2>Core Computer Science</h2>
+            <span class="section-count">5 resources</span>
+        </div>
+        <div class="resource-grid">
+
+            <div class="resource-card" data-keywords="os operating system process thread deadlock scheduling">
+                <div class="resource-top">
+                    <div class="resource-emoji">⚙️</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Operating Systems Essentials</div>
+                    </div>
+                </div>
+                <div class="resource-desc">Process vs threads, CPU scheduling, deadlocks, memory management (paging,
+                    segmentation), and virtual memory concepts.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-common">Common</span>
+                    <span class="tag tag-must-do">Must-Do</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="oop object oriented design patterns solid principles">
+                <div class="resource-top">
+                    <div class="resource-emoji">🏗️</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">OOP & Design Patterns</div>
+                    </div>
+                </div>
+                <div class="resource-desc">SOLID principles, common design patterns (Singleton, Factory, Observer,
+                    Strategy), UML basics, and clean code practices.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-common">Common</span>
+                    <span class="tag tag-essential">Essential</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="networking tcp ip http dns load balancer cdn">
+                <div class="resource-top">
+                    <div class="resource-emoji">🌐</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Networking & Protocols</div>
+                    </div>
+                </div>
+                <div class="resource-desc">OSI model, TCP/IP, HTTP/HTTPS, DNS resolution, REST vs gRPC, WebSockets, and
+                    CDN fundamentals.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-beginner">Beginner</span>
+                    <span class="tag tag-common">Common</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="dbms database normalization acid transactions indexing">
+                <div class="resource-top">
+                    <div class="resource-emoji">🗄️</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">DBMS & Transactions</div>
+                    </div>
+                </div>
+                <div class="resource-desc">Normalization (1NF–BCNF), ACID properties, transactions, indexing strategies,
+                    B-Trees, and concurrency control.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-must-do">Must-Do</span>
+                    <span class="tag tag-essential">Essential</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="system design scalability microservices caching load balancer">
+                <div class="resource-top">
+                    <div class="resource-emoji">🏛️</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">System Design Foundations</div>
+                    </div>
+                </div>
+                <div class="resource-desc">Scalability, load balancing, caching strategies, message queues, CAP theorem,
+                    and microservices architecture overview.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-must-do">Must-Do</span>
+                    <span class="tag tag-advanced">Advanced</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===== SECTION 3: SQL ===== -->
+    <div class="prep-section" data-section="sql" id="sec-sql">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(245,158,11,0.10); color: var(--warning);">
+                <i class="fas fa-database"></i>
+            </div>
+            <h2>SQL & Database Queries</h2>
+            <span class="section-count">4 resources</span>
+        </div>
+        <div class="resource-grid">
+
+            <div class="resource-card" data-keywords="sql select joins where group by having order by">
+                <div class="resource-top">
+                    <div class="resource-emoji">📋</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">SQL Fundamentals & Joins</div>
+                    </div>
+                </div>
+                <div class="resource-desc">SELECT, WHERE, GROUP BY, HAVING, ORDER BY, and all JOIN types (INNER, LEFT,
+                    RIGHT, FULL, CROSS) with clear examples.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-beginner">Beginner</span>
+                    <span class="tag tag-must-do">Must-Do</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="sql window functions rank row number lag lead">
+                <div class="resource-top">
+                    <div class="resource-emoji">📈</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Window Functions & CTEs</div>
+                    </div>
+                </div>
+                <div class="resource-desc">ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD, running totals, Common Table
+                    Expressions, and recursive queries.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-common">Common</span>
+                    <span class="tag tag-advanced">Advanced</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="sql subquery correlated query optimization explain plan index">
+                <div class="resource-top">
+                    <div class="resource-emoji">🔧</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Query Optimization & Indexing</div>
+                    </div>
+                </div>
+                <div class="resource-desc">EXPLAIN plans, index strategies, query rewriting, avoiding N+1 queries, and
+                    performance tuning for production databases.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-advanced">Advanced</span>
+                    <span class="tag tag-essential">Essential</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="sql interview questions top 50 hackerrank practice">
+                <div class="resource-top">
+                    <div class="resource-emoji">🎯</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Top 50 SQL Interview Questions</div>
+                    </div>
+                </div>
+                <div class="resource-desc">Curated set of the most-asked SQL problems at FAANG and startups. Covers
+                    employee queries, ranking, and aggregation.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-must-do">Must-Do</span>
+                    <span class="tag tag-common">Common</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===== SECTION 4: INTERVIEW PREP ===== -->
+    <div class="prep-section" data-section="interview" id="sec-interview">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(236,72,153,0.10); color: var(--accent);">
+                <i class="fas fa-comments"></i>
+            </div>
+            <h2>Interview Preparation</h2>
+            <span class="section-count">5 resources</span>
+        </div>
+        <div class="resource-grid">
+
+            <div class="resource-card" data-keywords="behavioral star method tell me about yourself">
+                <div class="resource-top">
+                    <div class="resource-emoji">🎤</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Behavioral Questions (STAR)</div>
+                    </div>
+                </div>
+                <div class="resource-desc">STAR method framework, 30+ sample answers for "Tell me about yourself",
+                    conflict resolution, and leadership stories.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-beginner">Beginner</span>
+                    <span class="tag tag-must-do">Must-Do</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="hr interview salary negotiation culture fit strengths weaknesses">
+                <div class="resource-top">
+                    <div class="resource-emoji">🤝</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">HR Round & Negotiation</div>
+                    </div>
+                </div>
+                <div class="resource-desc">Salary negotiation strategies, company culture fit answers,
+                    strengths/weaknesses framing, and notice period discussions.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-common">Common</span>
+                    <span class="tag tag-essential">Essential</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="system design interview url shortener chat app rate limiter">
+                <div class="resource-top">
+                    <div class="resource-emoji">🏗️</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">System Design Interview Guide</div>
+                    </div>
+                </div>
+                <div class="resource-desc">Step-by-step framework for system design rounds. Includes URL shortener, chat
+                    app, rate limiter, and news feed designs.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-must-do">Must-Do</span>
+                    <span class="tag tag-advanced">Advanced</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="resume tips ats format projects experience">
+                <div class="resource-top">
+                    <div class="resource-emoji">📝</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Resume Building Guide</div>
+                    </div>
+                </div>
+                <div class="resource-desc">ATS-friendly format, action verb cheat sheet, quantifying impact, project
+                    descriptions, and common resume mistakes.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-beginner">Beginner</span>
+                    <span class="tag tag-essential">Essential</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="communication body language confidence video interview tips">
+                <div class="resource-top">
+                    <div class="resource-emoji">💡</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Communication & Body Language</div>
+                    </div>
+                </div>
+                <div class="resource-desc">Structuring verbal answers, projecting confidence, handling silence, video
+                    interview best practices, and eye contact tips.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-common">Common</span>
+                    <span class="tag tag-beginner">Beginner</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===== SECTION 5: MOCK PRACTICE ===== -->
+    <div class="prep-section" data-section="mock" id="sec-mock">
+        <div class="section-header">
+            <div class="section-icon" style="background: rgba(16,185,129,0.10); color: var(--success);">
+                <i class="fas fa-play-circle"></i>
+            </div>
+            <h2>Mock Practice & Exercises</h2>
+            <span class="section-count">4 resources</span>
+        </div>
+        <div class="resource-grid">
+
+            <div class="resource-card" data-keywords="leetcode blind 75 neetcode roadmap practice problems">
+                <div class="resource-top">
+                    <div class="resource-emoji">🔥</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Blind 75 / NeetCode Roadmap</div>
+                    </div>
+                </div>
+                <div class="resource-desc">Curated list of the 75 most important LeetCode problems organized by topic.
+                    Includes difficulty rating and time estimates.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-must-do">Must-Do</span>
+                    <span class="tag tag-essential">Essential</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="mock interview practice ai simulation real time">
+                <div class="resource-top">
+                    <div class="resource-emoji">🤖</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">AI Mock Interview Simulator</div>
+                    </div>
+                </div>
+                <div class="resource-desc">Practice with PraYas AI interviewer. Supports Technical, Behavioral, and
+                    System Design rounds with real-time feedback.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-must-do">Must-Do</span>
+                    <span class="tag tag-common">Common</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="coding challenge timed practice competitive programming">
+                <div class="resource-top">
+                    <div class="resource-emoji">⏱️</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Timed Coding Challenges</div>
+                    </div>
+                </div>
+                <div class="resource-desc">Practice solving problems under time pressure. Simulates real interview
+                    conditions with 30-minute and 60-minute challenge sets.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-common">Common</span>
+                    <span class="tag tag-advanced">Advanced</span>
+                </div>
+            </div>
+
+            <div class="resource-card" data-keywords="weekly quiz topic assessment skill evaluation">
+                <div class="resource-top">
+                    <div class="resource-emoji">📊</div>
+                    <div class="resource-meta">
+                        <div class="resource-title">Topic-Wise Skill Quizzes</div>
+                    </div>
+                </div>
+                <div class="resource-desc">Short 10-question quizzes on individual topics. Evaluate your readiness and
+                    identify areas that need more practice.</div>
+                <div class="resource-tags">
+                    <span class="tag tag-beginner">Beginner</span>
+                    <span class="tag tag-common">Common</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ===== CTA FOOTER ===== -->
+    <div class="prep-cta">
+        <h3>Ready to put your preparation to the test?</h3>
+        <p>Start a live AI mock interview and get instant feedback on your performance.</p>
+        <a href="{{ url_for('setup') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-bolt"></i> Start Mock Interview
+        </a>
+    </div>
+
+</div>
+
+<!-- ===== FILTER & SEARCH LOGIC ===== -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tabs = document.querySelectorAll('.prep-tab');
+        const sections = document.querySelectorAll('.prep-section');
+        const searchInput = document.getElementById('prepSearch');
+        const noResults = document.getElementById('noResults');
+
+        // --- Tab filtering ---
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function () {
+                const cat = this.dataset.cat;
+
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+
+                // Clear search
+                searchInput.value = '';
+
+                // Show/hide sections
+                if (cat === 'all') {
+                    sections.forEach(s => s.classList.remove('hidden'));
+                    // Reset card visibility
+                    document.querySelectorAll('.resource-card').forEach(c => c.style.display = '');
+                } else {
+                    sections.forEach(s => {
+                        if (s.dataset.section === cat) {
+                            s.classList.remove('hidden');
+                        } else {
+                            s.classList.add('hidden');
+                        }
+                    });
+                    document.querySelectorAll('.resource-card').forEach(c => c.style.display = '');
+                }
+
+                noResults.style.display = 'none';
+            });
+        });
+
+        // --- Search filtering ---
+        searchInput.addEventListener('input', function () {
+            const query = this.value.toLowerCase().trim();
+
+            // Reset tabs to "All"
+            tabs.forEach(t => t.classList.remove('active'));
+            tabs[0].classList.add('active');
+
+            if (!query) {
+                // Show everything
+                sections.forEach(s => s.classList.remove('hidden'));
+                document.querySelectorAll('.resource-card').forEach(c => c.style.display = '');
+                noResults.style.display = 'none';
+                return;
+            }
+
+            let totalVisible = 0;
+
+            sections.forEach(section => {
+                const cards = section.querySelectorAll('.resource-card');
+                let sectionVisible = 0;
+
+                cards.forEach(card => {
+                    const title = card.querySelector('.resource-title').textContent.toLowerCase();
+                    const desc = card.querySelector('.resource-desc').textContent.toLowerCase();
+                    const keywords = (card.dataset.keywords || '').toLowerCase();
+                    const tags = card.querySelector('.resource-tags').textContent.toLowerCase();
+
+                    if (title.includes(query) || desc.includes(query) || keywords.includes(query) || tags.includes(query)) {
+                        card.style.display = '';
+                        sectionVisible++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                if (sectionVisible > 0) {
+                    section.classList.remove('hidden');
+                    totalVisible += sectionVisible;
+                } else {
+                    section.classList.add('hidden');
+                }
+            });
+
+            noResults.style.display = totalVisible === 0 ? 'block' : 'none';
+        });
+    });
+</script>
+{% endblock %}
